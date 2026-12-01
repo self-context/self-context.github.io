@@ -116,6 +116,12 @@
         Long-horizon agents drown in noise and lose state. <span class="grad">Let the model curate its own context.</span>
       </p>
 
+      <div class="formula-strip rise" style="--d:.47s" aria-label="Core context formulation">
+        <span class="f-pill"><span class="k">Context</span><span class="m">c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></span></span>
+        <span class="f-pill"><span class="k">History</span><span class="m">U<sup>T</sup> = {fold, unfold}</span></span>
+        <span class="f-pill"><span class="k">Working Graph</span><span class="m">U<sup>G</sup> = {add, edit, link, remove}</span></span>
+      </div>
+
       <div class="cta rise" style="--d:.52s">
         <a class="btn-hero code" href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener">
           <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-github"></use></svg>
@@ -517,19 +523,27 @@
     </div>
 
     <div class="quickstart-grid">
-      <div class="codecard rise" style="--d:.05s">
-        <div class="codecard-hd"><span>1. Offline Demo (No GPU / API Key Required)</span><span>Python 3.12 + uv</span></div>
+      <div class="codecard rise" style="--d:.04s">
+        <div class="codecard-hd"><span>1. Offline Demo (No GPU / Key)</span><span>Python 3.12 + uv</span></div>
         <pre><code>git clone https://github.com/XMUDeepLIT/Self-Context.git
 cd Self-Context
 uv sync --locked
 uv run --no-sync python quick_start.py</code></pre>
       </div>
-      <div class="codecard rise" style="--d:.12s">
-        <div class="codecard-hd"><span>2. Drop-In Gateway for OpenAI / Anthropic Harnesses</span><span>Port 8700</span></div>
+      <div class="codecard rise" style="--d:.10s">
+        <div class="codecard-hd"><span>2. Drop-In SDK Gateway</span><span>OpenAI / Anthropic</span></div>
         <pre><code>uv run --no-sync self-context-gateway \
   --upstream http://127.0.0.1:8000/v1 --model Qwen3.8-27B \
   --provider openai --tokenizer /path/to/Qwen3.8-27B-FP8 \
   --port 8700 --log-dir outputs/gateway-openai</code></pre>
+      </div>
+      <div class="codecard rise" style="--d:.16s">
+        <div class="codecard-hd"><span>3. Repository Layout</span><span>Clean 5-Dir Structure</span></div>
+        <pre><code>Self-Context/
+├── src/self_context/   # Gateway, graph &amp; history engine
+├── benchmarks/         # Harnesses, configs &amp; 8 baselines
+├── scripts/            # Data prep, doctor &amp; verification
+└── docs/ &amp; tests/      # Protocol guides &amp; offline suite</code></pre>
       </div>
     </div>
   </section>
@@ -906,16 +920,24 @@ uv run --no-sync python quick_start.py</code></pre>
   }, { threshold: 0.16 });
   document.querySelectorAll('.rise, .reveal, #domainPanel, #ablPanel').forEach(function (el) { io.observe(el); });
 
-  /* Pause off-screen walkthroughs cleanly */
+  /* Auto-start walkthroughs on first view; pause off-screen cleanly */
+  var autoStarted = { methodPanel: false, casePanel: false };
   var frameIo = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       var f = e.target.querySelector('iframe');
       if (!f || !f.contentWindow) return;
-      if (!e.isIntersecting) {
+      if (e.isIntersecting) {
+        if (!autoStarted[e.target.id] && !reduce) {
+          autoStarted[e.target.id] = true;
+          setTimeout(function () {
+            try { f.contentWindow.postMessage({ autoStart: true }, '*'); } catch (err) {}
+          }, 350);
+        }
+      } else {
         try { f.contentWindow.postMessage({ pause: true }, '*'); } catch (err) {}
       }
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.25 });
   ['methodPanel', 'casePanel'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) frameIo.observe(el);
@@ -965,10 +987,10 @@ uv run --no-sync python quick_start.py</code></pre>
       if (e.data.methodReady) hideMSkel();
       if (e.data.caseReady) hideCSkel();
       if (typeof e.data.methodHeight === 'number' && e.data.methodHeight > 300) {
-        mf.style.height = e.data.methodHeight + 'px';
+        mf.style.height = e.data.methodCompact ? (e.data.methodHeight + 'px') : '';
       }
       if (typeof e.data.caseHeight === 'number' && e.data.caseHeight > 260) {
-        cf.style.height = e.data.caseHeight + 'px';
+        cf.style.height = e.data.caseCompact ? (e.data.caseHeight + 'px') : 'clamp(540px,68vh,680px)';
       }
       if (typeof e.data.methodFollowed === 'number') {
         mBtns.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === e.data.methodFollowed)); });
