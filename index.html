@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents</title>
+  <style>
+    :root {
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #1d4ed8;
+      --bg-subtle: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.65;
+      background: #ffffff;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 64px 24px 80px;
+    }
+    h1 {
+      font-size: 2.15rem;
+      line-height: 1.25;
+      text-align: center;
+      margin: 0 0 24px;
+      letter-spacing: -0.02em;
+    }
+    .authors {
+      text-align: center;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+    .affiliations {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.88; }
+    .card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 32px;
+    }
+    h2 {
+      font-size: 1.3rem;
+      margin: 0 0 14px;
+      text-align: center;
+    }
+    p { margin: 0; text-align: justify; }
+    sup { font-size: 0.72em; }
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents</h1>
+    <div class="authors">
+      Ziheng Wang<sup>1,2,*</sup>,
+      Chengyi Yang<sup>1,2,&dagger;,*</sup>,
+      Renxu Bao<sup>1,2,*</sup>,
+      Zhishang Xiang<sup>1,2</sup>,
+      Chengsong Huang<sup>4</sup>,<br/>
+      Wenhao Li<sup>5</sup>,
+      Junnan Zhu<sup>6</sup>,
+      Delai Qiu<sup>3</sup>,
+      Yining Wang<sup>3</sup>,
+      Shengping Liu<sup>3</sup>,
+      Jinsong Su<sup>1,2,&ddagger;</sup>
+    </div>
+    <div class="affiliations">
+      <sup>1</sup>Xiamen University &nbsp;&bull;&nbsp;
+      <sup>2</sup>Key Lab of Digital Protection and Intelligent Processing of Intangible Cultural Heritage of Fujian-Taiwan (XMU), Ministry of Culture and Tourism<br/>
+      <sup>3</sup>Unisound &nbsp;&bull;&nbsp;
+      <sup>4</sup>Washington University in St. Louis &nbsp;&bull;&nbsp;
+      <sup>5</sup>Nanyang Technological University &nbsp;&bull;&nbsp;
+      <sup>6</sup>Institute of Automation, Chinese Academy of Sciences
+    </div>
+    <div class="links">
+      <a class="btn" href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener noreferrer">
+        GitHub Code
+      </a>
+    </div>
+    <section class="card">
+      <h2>Abstract</h2>
+      <p>
+        Effective context management is essential for long-horizon agents because context is a finite resource, and context windows of any size remain subject to context pollution and information relevance concerns. However, existing approaches assume that keeping critical findings in the interaction history is sufficient for later decisions and struggle with accumulating context noise and irreversible context compaction. To address these challenges, we propose <strong>Self-Context</strong>, a graph-based plug-and-play framework between the LLM and its native harness. It allows the LLM to take over context management through two components: graph management for structured exploration and history management for preserving critical interaction details. Graph management records exploration attempts and their findings in an editable working graph. History management uses <code>fold</code> and <code>unfold</code> to replace interaction history with summary notes and restore the original history when needed. Extensive experiments on three challenging agent tasks show that Self-Context improves both task performance and interaction efficiency by keeping critical findings available for later decisions and maintaining exploration coherence.
+      </p>
+    </section>
+    <footer>
+      * Equal Contributions &nbsp;&middot;&nbsp; &dagger; Project Leader &nbsp;&middot;&nbsp; &ddagger; Corresponding Author
+    </footer>
+  </main>
+</body>
+</html>
