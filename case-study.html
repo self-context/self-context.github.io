@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Self-Context — Case Study Walkthrough</title>
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme') ||
+              (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    :root {
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+    [data-theme="light"] {
+      --bg0: #f4f7fa; --bg1: #ffffff; --bg2: #edf2f7;
+      --ink: #131922; --ink-2: #485466; --ink-3: #7d899b;
+      --line: #d9e1ec; --line-2: #bcc8d8;
+      --accent: #146c54; --accent-soft: rgba(20, 108, 84, .11);
+      --amber: #b86b11; --amber-soft: rgba(184, 107, 17, .12);
+      --cyan: #0b7285; --cyan-soft: rgba(11, 114, 133, .12);
+      --rose: #b4233a; --rose-soft: rgba(180, 35, 58, .11);
+    }
+    [data-theme="dark"] {
+      --bg0: #0c1118; --bg1: #121923; --bg2: #182230;
+      --ink: #e8eef6; --ink-2: #a5b2c4; --ink-3: #6d7b8f;
+      --line: #233041; --line-2: #33455c;
+      --accent: #45c498; --accent-soft: rgba(69, 196, 152, .15);
+      --amber: #f2a94b; --amber-soft: rgba(242, 169, 75, .15);
+      --cyan: #3bc9db; --cyan-soft: rgba(59, 201, 219, .15);
+      --rose: #f76b82; --rose-soft: rgba(247, 107, 130, .14);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; background: var(--bg0); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    html:has(body.embed), body.embed { height: auto; overflow-x: hidden; overflow-y: hidden; }
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 290px; min-height: 100vh; }
+    body.embed .app { min-height: 0; align-items: start; }
+
+    .stage-pane { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .task-banner {
+      background: var(--bg1); border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .tb-q { font-size: 13px; color: var(--ink); line-height: 1.45; max-width: 720px; }
+    .tb-q b { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+
+    .tabs { display: inline-flex; gap: 4px; background: var(--bg2); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
+    .tab {
+      border: 0; background: transparent; color: var(--ink-2); font-family: var(--mono);
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .tab[aria-selected="true"] { background: var(--bg1); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+    /* Case 88: Fold / Unfold view */
+    .c88-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; flex: 1; }
+    .card {
+      background: var(--bg1); border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .c-hd { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); display: flex; justify-content: space-between; }
+    .xml-box {
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
+      padding: 10px 12px; color: var(--ink); white-space: pre-wrap;
+    }
+    .turn-card {
+      border-radius: 9px; border: 1.5px solid var(--line); background: var(--bg2);
+      padding: 9px 11px; transition: all .38s var(--ease);
+    }
+    .turn-card.folded { background: var(--amber-soft); border-color: var(--amber); }
+    .turn-card.unfolded { background: var(--cyan-soft); border-color: var(--cyan); }
+    .tc-hd { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+    .tc-body { font-size: 11.8px; line-height: 1.48; color: var(--ink-2); }
+    .tc-body mark { background: rgba(255, 212, 59, .35); color: var(--ink); padding: 0 3px; border-radius: 3px; }
+
+    /* Case 764: 4-way Race */
+    .c764-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; flex: 1; }
+    .base-stack { display: flex; flex-direction: column; gap: 9px; }
+    .b-lane {
+      background: var(--bg1); border: 1.5px solid var(--line); border-radius: 11px; padding: 10px 12px;
+      transition: border-color .3s, opacity .3s;
+    }
+    .b-lane.fail { border-color: var(--rose); background: var(--rose-soft); }
+    .bl-hd { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+    .bl-status { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: var(--bg2); color: var(--ink-2); }
+    .b-lane.fail .bl-status { background: var(--rose); color: #fff; }
+    .bl-log { font-family: var(--mono); font-size: 10.8px; line-height: 1.48; color: var(--ink-2); }
+
+    .ours-lane {
+      background: var(--bg1); border: 1.5px solid var(--accent); border-radius: 12px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .tree-list { display: flex; flex-direction: column; gap: 5px; font-family: var(--mono); font-size: 11.2px; }
+    .tnode {
+      padding: 6px 9px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line);
+      transition: opacity .35s, transform .35s, border-color .35s, background .35s;
+    }
+    .tnode.indent-1 { margin-left: 16px; }
+    .tnode.indent-2 { margin-left: 32px; }
+    .tnode.win { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+    .tnode.rej { background: var(--rose-soft); border-color: var(--rose); }
+    .tnode.hidden { opacity: .22; }
+
+    /* Rail */
+    .rail { background: var(--bg1); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+    .rail-top { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .controls { display: flex; gap: 5px; margin-top: 8px; }
+    .cbtn {
+      flex: 1; border: 1px solid var(--line-2); background: var(--bg2); color: var(--ink);
+      font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .cbtn.primary { flex: 1.5; background: var(--accent); border-color: var(--accent); color: #fff; }
+    [data-theme="dark"] .cbtn.primary { color: #051710; }
+    .steps { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; }
+    .step-btn {
+      text-align: left; border: 1px solid transparent; background: transparent; border-radius: 9px;
+      padding: 8px 10px; cursor: pointer; color: var(--ink);
+    }
+    .step-btn:hover { background: var(--bg2); }
+    .step-btn[data-active="true"] { background: var(--accent-soft); border-color: var(--accent); }
+    .sb-t { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--accent); }
+    .sb-h { font-size: 12px; font-weight: 700; margin-top: 1px; }
+    .sb-p { font-size: 11px; color: var(--ink-2); line-height: 1.42; margin-top: 3px; }
+
+    @media (max-width: 960px) {
+      .app, .c88-grid, .c764-grid { grid-template-columns: 1fr; }
+      .rail { border-left: 0; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-pane">
+    <div class="task-banner">
+      <div class="tb-q" id="banner-q"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tab-88" role="tab" aria-selected="true" type="button">Task #88 &middot; Fold / Unfold</button>
+        <button class="tab" id="tab-764" role="tab" aria-selected="false" type="button">Task #764 &middot; Graph vs Baselines</button>
+      </div>
+    </div>
+
+    <!-- CASE 88 VIEW -->
+    <div class="c88-grid" id="view-88">
+      <div class="card">
+        <div class="c-hd"><span>Agent Reasoning &amp; &lt;graph&gt; Action</span><span id="c88-turn-tag">Turns 12–13</span></div>
+        <div class="xml-box" id="c88-xml"></div>
+        <div class="c-hd" style="margin-top:4px"><span>Context Window Footprint (F<sub>t</sub>)</span><span id="c88-chars">29,820 chars</span></div>
+        <div style="height:8px;background:var(--bg2);border-radius:999px;overflow:hidden">
+          <div id="c88-bar" style="height:100%;width:84%;background:var(--accent);transition:width .5s var(--ease)"></div>
+        </div>
+        <p id="c88-note" style="font-size:12px;color:var(--ink-2);line-height:1.5"></p>
+      </div>
+
+      <div class="card">
+        <div class="c-hd"><span>Critical History F<sub>t</sub> (Document 14811 Windows)</span><span>Qwen3.6-27B</span></div>
+        <div class="turn-card" id="t12-card">
+          <div class="tc-hd"><span>Turn 12 &middot; doc 14811 (lines 1–150)</span><span id="t12-pill">FULL (13.4k chars)</span></div>
+          <div class="tc-body" id="t12-body"></div>
+        </div>
+        <div class="turn-card" id="t13-card">
+          <div class="tc-hd"><span>Turn 13 &middot; doc 14811 (lines 150–299)</span><span id="t13-pill">FULL (14.2k chars)</span></div>
+          <div class="tc-body" id="t13-body"></div>
+        </div>
+        <div class="turn-card" id="tsearch-card" style="opacity:.5">
+          <div class="tc-hd"><span>Turns 15–29 &middot; Subsequent Exploration</span><span id="tsearch-pill">Pending</span></div>
+          <div class="tc-body" id="tsearch-body">Biographical searches for Johannes Schumacher's German hometown...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 764 VIEW -->
+    <div class="c764-grid" id="view-764" hidden>
+      <div class="base-stack">
+        <div class="b-lane" id="lane-van">
+          <div class="bl-hd"><span>(a) Vanilla Harness</span><span class="bl-status" id="st-van">Running</span></div>
+          <div class="bl-log" id="log-van"></div>
+        </div>
+        <div class="b-lane" id="lane-clm">
+          <div class="bl-hd"><span>(b) CLM (Editable File)</span><span class="bl-status" id="st-clm">Running</span></div>
+          <div class="bl-log" id="log-clm"></div>
+        </div>
+        <div class="b-lane" id="lane-sla">
+          <div class="bl-hd"><span>(c) SLA (Advisor / Worker Reset)</span><span class="bl-status" id="st-sla">Running</span></div>
+          <div class="bl-log" id="log-sla"></div>
+        </div>
+      </div>
+
+      <div class="ours-lane">
+        <div class="c-hd"><span style="color:var(--accent)">(d) Self-Context Working Graph (Ours)</span><span id="st-ours">11 Turns &middot; Peak 52.9k tok</span></div>
+        <div class="tree-list">
+          <div class="tnode"><b>g [goal]:</b> Identify 2010s social-history book portraying 14 lives (amateur artist m. 1894, d. 1961)</div>
+          <div class="tnode indent-1" id="n-s1"><b>s1 [subgoal]:</b> Find the amateur artist &amp; candidate books</div>
+          <div class="tnode indent-2 rej hidden" id="n-f2"><b>f2 [finding]:</b> <i>The West: Fourteen Lives</i> (2023) &rarr; published 2023, NOT 2010s (rejected!)</div>
+          <div class="tnode indent-2 hidden" id="n-f4"><b>f4 [finding]:</b> doc 79541: <i>Collecting Ladies</i> (2013) &middot; social history of 14 women collectors</div>
+          <div class="tnode indent-1 hidden" id="n-s3"><b>s3 [subgoal]:</b> Verify which of the 14 collectors matches 1894 marriage &amp; 1961 death</div>
+          <div class="tnode indent-2 hidden" id="n-f6"><b>f6 + f8 [finding]:</b> Gertrude Lovegrove (1859–1961), married 24 April 1894 &rarr; exact match!</div>
+          <div class="tnode indent-1 win hidden" id="n-ans"><b>a1 [answer]:</b> Collecting Ladies (solved cleanly at Turn 11!)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="rail">
+    <div class="rail-top">
+      <div class="c-hd"><span>Episode Replay</span><span id="step-count">01 / 04</span></div>
+      <div class="controls">
+        <button class="cbtn" id="cs-prev" type="button">&#8249; Prev</button>
+        <button class="cbtn primary" id="cs-play" type="button">&#9654; Play</button>
+        <button class="cbtn" id="cs-next" type="button">Next &#8250;</button>
+      </div>
+    </div>
+    <div class="steps" id="cs-steps"></div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+
+  var CASES = {
+    c88: {
+      q: '<b>BrowseComp-Plus #88</b> "...Sixty-six years after the first drawing, another drawing of the town was made by an artist... Please name the town in Germany from which the second artist originated."',
+      steps: [
+        {
+          t: 'Turns 12–13', h: 'Read Two Long Document Windows',
+          p: 'The agent reads lines 1–299 of doc 14811 (27.6k chars), identifying artist Johannes Schumacher without finding his German hometown.',
+          xml: 't12: get_document({"docid": "14811", "start_line": 1, "num_lines": 150})\nt13: get_document({"docid": "14811", "start_line": 150, "num_lines": 150})',
+          chars: '29,820 chars', bar: '86%',
+          note: 'Both raw document windows sit in context, consuming nearly 28k characters.',
+          t12Cls: 'turn-card', t12Pill: 'FULL (13.4k chars)',
+          t12: '<i>Early German Herpetological Observations...</i> <mark>two German illustrators in the employ of the VOC, Heinrich CLAUDIUS and Johannes SCHUMACHER</mark>. CLAUDIUS accompanied Simon VAN DER Stel...',
+          t13Cls: 'turn-card', t13Pill: 'FULL (14.2k chars)',
+          t13: 'in 1805 LICHTENSTEIN traveled... crossed the Orange River, reached Kuruman... returned to Europe with Cape specimens...',
+          tsOp: '.45', tsPill: 'Next', tsBody: 'Ready to search biographical archives for Johannes Schumacher.'
+        },
+        {
+          t: 'Turn 14', h: 'Fold Both Windows (-27.6k chars)',
+          p: 'Once the artist\'s name is recorded in the graph, Self-Context folds Turns 12 & 13 into 1-line stubs while keeping H_t recoverable.',
+          xml: '<graph>\n  <node op="fold" turns="12,13">doc 14811 windows: names Johannes Schumacher; hometown not stated</node>\n</graph>',
+          chars: '3,140 chars (-89%)', bar: '16%',
+          note: 'Context drops by 89%, leaving a clean window for 10 turns of targeted biographical searches (Turns 15–24).',
+          t12Cls: 'turn-card folded', t12Pill: 'FOLDED STUB',
+          t12: '[rest of turn 12\'s result folded by you; 13,418 chars; unfold with &lt;node op="unfold" turns="12"/&gt;]',
+          t13Cls: 'turn-card folded', t13Pill: 'FOLDED STUB',
+          t13: '[rest of turn 13\'s result folded by you; 14,238 chars; unfold with &lt;node op="unfold" turns="13"/&gt;]',
+          tsOp: '1', tsPill: 'Turns 15–24', tsBody: 'search("Swellengrebel reisjournaal 1776 Schumacher Duits") &rarr; Hallema (1951) archive in Breda, still need German hometown.'
+        },
+        {
+          t: 'Turn 25', h: 'Selective Unfold of Turn 12 Only',
+          p: 'External searches miss a clue, so the agent selectively unfolds Turn 12 alone to re-read the exact opening lines while Turn 13 stays folded.',
+          xml: '<graph>\n  <node op="unfold" turns="12"/>\n</graph>\nThought: Let me re-read the first part of doc 14811 carefully for regional clues.',
+          chars: '16,558 chars', bar: '48%',
+          note: 'Turn 12 is restored losslessly at its original position without re-executing any tool call, while Turn 13 remains folded.',
+          t12Cls: 'turn-card unfolded', t12Pill: 'UNFOLDED!',
+          t12: '<i>Early German Herpetological Observations...</i> <mark>two German illustrators in the employ of the VOC, Heinrich CLAUDIUS and Johannes SCHUMACHER</mark> [Full 150 lines restored from H_t!]',
+          t13Cls: 'turn-card folded', t13Pill: 'STAYS FOLDED',
+          t13: '[rest of turn 13\'s result folded by you; 14,238 chars; unfold with &lt;node op="unfold" turns="13"/&gt;]',
+          tsOp: '1', tsPill: 'Turn 26', tsBody: 'Cross-references restored VOC biographical footnote in doc 14811.'
+        },
+        {
+          t: 'Turns 28–29', h: 'Targeted Verification & Correct Answer',
+          p: 'The agent briefly unfolds Turn 13 at t28 to confirm no contradicting note, links the clue in G_t, and submits the exact German town.',
+          xml: '<graph>\n  <node op="unfold" turns="13"/>\n  <node op="add" id="a1" type="answer" parents="s1">Verified hometown from VOC artist registry</node>\n</graph>',
+          chars: 'Solved in 29 turns', bar: '62%',
+          note: 'Irreversible compaction baselines permanently lost the verbatim text of doc 14811 at Turn 14; reversible fold/unfold recovered it on demand.',
+          t12Cls: 'turn-card unfolded', t12Pill: 'VERIFIED',
+          t12: 'Window 1 (lines 1–150) verified against VOC biographical index.',
+          t13Cls: 'turn-card unfolded', t13Pill: 'REOPENED t28',
+          t13: 'Window 2 (lines 150–299) verified — confirms German origin town.',
+          tsOp: '1', tsPill: 'SOLVED ✓', tsBody: 'Exact reference hometown submitted and graded correct.'
+        }
+      ]
+    },
+    c764: {
+      q: '<b>BrowseComp-Plus #764</b> "In the 2010s, a social-history book portrays the lives of fourteen persons, one of them an amateur artist who married in 1894 and died in 1961. Title of the book?" (Reference: <i>Collecting Ladies</i>, 2013)',
+      steps: [
+        {
+          t: 'Turns 5–7', h: 'Rejecting the 2023 Distractor Book',
+          p: 'All agents encounter a tempting distractor: "The West: A New History in Fourteen Lives" (published 2023, violating "2010s").',
+          van: 't7: Finds The West: Fourteen Lives (published 2023, not 2010s). Leaves noisy raw search results in history.',
+          clm: 't6: Appends search results for Fourteen Lives into live context file.',
+          sla: 't6: Worker searches 2010s books with "fourteen lives".',
+          vanFail: false, clmFail: false, slaFail: false,
+          nodes: ['n-f2']
+        },
+        {
+          t: 'Turns 7–10', h: 'Retrieving Document 79541 (Collecting Ladies)',
+          p: 'Self-Context records f2 ("2023, not 2010s") so it never re-checks it, and adds f4 ("Collecting Ladies, 2013, 14 collectors").',
+          van: 't14–t23: "Wait, I already checked that..." Re-checks the 2023 distractor 9 times as context noise buries turn 7!',
+          clm: 't10: Retrieves doc 79541 Collecting Ladies (2013)!\nt12 Compaction Summary: mislabels 79541 as "possible, but not social history".',
+          sla: 't15–t21: Periodic 3-turn Worker resets repeatedly drop partial search leads.',
+          vanFail: false, clmFail: false, slaFail: false,
+          nodes: ['n-f2', 'n-f4', 'n-s3']
+        },
+        {
+          t: 'Turns 9–11', h: 'Self-Context Verifies Gertrude Lovegrove & Finishes!',
+          p: 'Under subgoal s3, Self-Context links f6 (Gertrude Lovegrove, 1859–1961) + f8 (married 24 April 1894) and answers in 11 turns!',
+          van: 't19–t23: Repeats identical searches 5 more times as prompt passes 120k tokens...',
+          clm: 't18: Guided by its flawed t12 summary, CLM abandons Collecting Ladies.',
+          sla: 't24: Worker finally retrieves Collecting Ladies (14 collectors)!',
+          vanFail: false, clmFail: false, slaFail: false,
+          nodes: ['n-f2', 'n-f4', 'n-s3', 'n-f6', 'n-ans']
+        },
+        {
+          t: 'Turns 24–30', h: 'All Three Baselines Fail via Noise or Compaction Loss',
+          p: 'Vanilla overflows 131k tokens, CLM answers with the 2023 distractor, and SLA\'s Turn-25 reset erases its Turn-24 discovery.',
+          van: 't24 ERROR: prompt 132,039 > 131,072 tokens — Context Overflow, no answer ✗',
+          clm: 't28 Answer: "The West: A New History in Fourteen Lives" — Wrong (2023 distractor) ✗',
+          sla: 't25 Reset Summary: "The search has failed to identify the artist or book." Discards t24! t30 Turn limit ✗',
+          vanFail: true, clmFail: true, slaFail: true,
+          nodes: ['n-f2', 'n-f4', 'n-s3', 'n-f6', 'n-ans']
+        }
+      ]
+    }
+  };
+
+  var curCase = 'c88', curStep = 0, playing = false, timer = null;
+  var stepsBox = document.getElementById('cs-steps');
+  var playBtn = document.getElementById('cs-play');
+
+  function buildSteps() {
+    var data = CASES[curCase];
+    document.getElementById('banner-q').innerHTML = data.q;
+    document.getElementById('view-88').hidden = curCase !== 'c88';
+    document.getElementById('view-764').hidden = curCase !== 'c764';
+    document.getElementById('tab-88').setAttribute('aria-selected', String(curCase === 'c88'));
+    document.getElementById('tab-764').setAttribute('aria-selected', String(curCase === 'c764'));
+
+    stepsBox.innerHTML = '';
+    data.steps.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-btn';
+      b.innerHTML = '<div class="sb-t">' + s.t + '</div><div class="sb-h">' + s.h + '</div><div class="sb-p">' + s.p + '</div>';
+      b.addEventListener('click', function () { stop(); render(i); });
+      stepsBox.appendChild(b);
+    });
+    render(0);
+  }
+
+  function render(idx) {
+    var list = CASES[curCase].steps;
+    curStep = idx;
+    var s = list[idx];
+    document.getElementById('step-count').textContent = '0' + (idx + 1) + ' / 0' + list.length;
+    Array.prototype.forEach.call(stepsBox.children, function (el, i) {
+      el.setAttribute('data-active', String(i === idx));
+    });
+
+    if (curCase === 'c88') {
+      document.getElementById('c88-turn-tag').textContent = s.t;
+      document.getElementById('c88-xml').textContent = s.xml;
+      document.getElementById('c88-chars').textContent = s.chars;
+      document.getElementById('c88-bar').style.width = s.bar;
+      document.getElementById('c88-note').textContent = s.note;
+      document.getElementById('t12-card').className = s.t12Cls;
+      document.getElementById('t12-pill').textContent = s.t12Pill;
+      document.getElementById('t12-body').innerHTML = s.t12;
+      document.getElementById('t13-card').className = s.t13Cls;
+      document.getElementById('t13-pill').textContent = s.t13Pill;
+      document.getElementById('t13-body').innerHTML = s.t13;
+      document.getElementById('tsearch-card').style.opacity = s.tsOp;
+      document.getElementById('tsearch-pill').textContent = s.tsPill;
+      document.getElementById('tsearch-body').innerHTML = s.tsBody;
+    } else {
+      document.getElementById('log-van').textContent = s.van;
+      document.getElementById('log-clm').textContent = s.clm;
+      document.getElementById('log-sla').textContent = s.sla;
+      document.getElementById('lane-van').className = 'b-lane' + (s.vanFail ? ' fail' : '');
+      document.getElementById('lane-clm').className = 'b-lane' + (s.clmFail ? ' fail' : '');
+      document.getElementById('lane-sla').className = 'b-lane' + (s.slaFail ? ' fail' : '');
+      document.getElementById('st-van').textContent = s.vanFail ? 'Overflow ✗' : 'Running';
+      document.getElementById('st-clm').textContent = s.clmFail ? 'Wrong Book ✗' : 'Running';
+      document.getElementById('st-sla').textContent = s.slaFail ? 'Reset Lost ✗' : 'Running';
+      ['n-f2', 'n-f4', 'n-s3', 'n-f6', 'n-ans'].forEach(function (nid) {
+        var el = document.getElementById(nid);
+        el.classList.toggle('hidden', s.nodes.indexOf(nid) === -1);
+      });
+    }
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearTimeout(timer); timer = null; }
+    playBtn.innerHTML = '&#9654; Play';
+  }
+  function tick() {
+    if (!playing) return;
+    timer = setTimeout(function () {
+      if (!playing) return;
+      var len = CASES[curCase].steps.length;
+      render((curStep + 1) % len);
+      tick();
+    }, 3000);
+  }
+  function start() {
+    stop(); playing = true;
+    playBtn.innerHTML = '&#10074;&#10074; Pause';
+    tick();
+  }
+
+  playBtn.addEventListener('click', function () { if (playing) stop(); else start(); });
+  document.getElementById('cs-prev').addEventListener('click', function () {
+    stop(); var len = CASES[curCase].steps.length; render((curStep - 1 + len) % len);
+  });
+  document.getElementById('cs-next').addEventListener('click', function () {
+    stop(); var len = CASES[curCase].steps.length; render((curStep + 1) % len);
+  });
+  function postHeight() {
+    if (window.parent === window || !document.body.classList.contains('embed')) return;
+    var appEl = document.querySelector('.app');
+    if (!appEl) return;
+    try { window.parent.postMessage({ caseHeight: Math.ceil(appEl.getBoundingClientRect().height) }, '*'); } catch (e) {}
+  }
+
+  document.getElementById('tab-88').addEventListener('click', function () {
+    stop(); curCase = 'c88'; buildSteps(); postHeight();
+    if (window.parent !== window) try { window.parent.postMessage({ caseFollowed: 0 }, '*'); } catch (e) {}
+  });
+  document.getElementById('tab-764').addEventListener('click', function () {
+    stop(); curCase = 'c764'; buildSteps(); postHeight();
+    if (window.parent !== window) try { window.parent.postMessage({ caseFollowed: 1 }, '*'); } catch (e) {}
+  });
+
+  window.addEventListener('message', function (e) {
+    if (!e.data) return;
+    if (e.data.theme === 'dark' || e.data.theme === 'light') {
+      document.documentElement.setAttribute('data-theme', e.data.theme);
+    }
+    if (e.data.pause) stop();
+    if (typeof e.data.selectCase === 'number') {
+      stop(); curCase = e.data.selectCase === 1 ? 'c764' : 'c88'; buildSteps(); postHeight();
+    }
+  });
+
+  window.addEventListener('resize', postHeight);
+
+  window.addEventListener('load', function () {
+    buildSteps();
+    postHeight();
+    setTimeout(postHeight, 150);
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ caseReady: true }, '*'); } catch (e) {}
+    }
+  });
+})();
+</script>
+</body>
+</html>

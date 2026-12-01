@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Self-Context — Interactive Method Pipeline (Figure 2)</title>
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme') ||
+              (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    :root {
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+    [data-theme="light"] {
+      --bg0: #f4f7fa;
+      --bg1: #ffffff;
+      --bg2: #eef2f7;
+      --bg3: #e5ebf3;
+      --ink: #131922;
+      --ink-2: #465264;
+      --ink-3: #7d899b;
+      --line: #d9e1ec;
+      --line-2: #bcc8d8;
+      --accent: #146c54;
+      --accent-soft: rgba(20, 108, 84, .11);
+      --blue: #1d5ba6;
+      --blue-soft: rgba(29, 91, 166, .11);
+      --amber: #b86b11;
+      --amber-soft: rgba(184, 107, 17, .12);
+      --cyan: #0b7285;
+      --cyan-soft: rgba(11, 114, 133, .12);
+      --rose: #b4233a;
+      --rose-soft: rgba(180, 35, 58, .10);
+      --violet: #6741d9;
+      --violet-soft: rgba(103, 65, 217, .11);
+      --wire: #9aa8bc;
+      --shadow: 0 2px 10px rgba(15, 23, 42, .05);
+    }
+    [data-theme="dark"] {
+      --bg0: #0c1118;
+      --bg1: #121923;
+      --bg2: #182230;
+      --bg3: #202d3f;
+      --ink: #e8eef6;
+      --ink-2: #a5b2c4;
+      --ink-3: #6d7b8f;
+      --line: #233041;
+      --line-2: #33455c;
+      --accent: #45c498;
+      --accent-soft: rgba(69, 196, 152, .15);
+      --blue: #6aa9f8;
+      --blue-soft: rgba(106, 169, 248, .15);
+      --amber: #f2a94b;
+      --amber-soft: rgba(242, 169, 75, .15);
+      --cyan: #3bc9db;
+      --cyan-soft: rgba(59, 201, 219, .15);
+      --rose: #f76b82;
+      --rose-soft: rgba(247, 107, 130, .14);
+      --violet: #a485ff;
+      --violet-soft: rgba(164, 133, 255, .15);
+      --wire: #42536a;
+      --shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg0); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    html:has(body.embed), body.embed { height: auto; overflow-x: hidden; overflow-y: hidden; }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      min-height: 100vh;
+    }
+    body.embed .app { min-height: 0; align-items: start; }
+
+    /* ── Left Interactive Canvas ── */
+    .canvas-wrap {
+      position: relative;
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      overflow: hidden;
+    }
+    .diagram {
+      position: relative;
+      display: flex; flex-direction: column; gap: 12px;
+      z-index: 1;
+    }
+
+    /* Wire overlay */
+    #wires {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 5; overflow: visible;
+    }
+    .w-base { fill: none; stroke: var(--wire); stroke-width: 1.6; stroke-dasharray: 4 3; opacity: .48; transition: opacity .3s, stroke .3s; }
+    .w-base.solid { stroke-dasharray: none; }
+    .w-base.active { stroke: var(--accent); stroke-width: 2.3; opacity: .95; }
+    .w-base.active.cyan { stroke: var(--cyan); }
+    .w-base.active.amber { stroke: var(--amber); }
+    .w-base.active.blue { stroke: var(--blue); }
+    .w-pulse { fill: var(--accent); filter: drop-shadow(0 0 6px currentColor); }
+    .w-ripple { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
+
+    /* Cards */
+    .box {
+      background: var(--bg1);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: border-color .3s var(--ease), box-shadow .3s var(--ease), opacity .3s var(--ease), transform .3s var(--ease);
+    }
+    .box.dim { opacity: .45; }
+    .box.lit { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+    .box.lit-blue { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft), var(--shadow); }
+    .box.lit-amber { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft), var(--shadow); }
+    .box.lit-cyan { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-soft), var(--shadow); }
+
+    .b-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 7px;
+    }
+    .b-title {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase; color: var(--ink);
+    }
+    .b-formula {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 2px 7px; border-radius: 5px;
+    }
+
+    /* Row 1: Turn t | Environment & Harness | Turn t+1 */
+    .row-top {
+      display: grid;
+      grid-template-columns: 1.08fr 1.24fr .98fr;
+      gap: 12px;
+    }
+    .llm-bar {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
+      padding: 6px 10px; margin: 6px 0;
+    }
+    .llm-sym { font-family: var(--mono); font-weight: 700; font-size: 12.5px; color: var(--ink); }
+    .brand-dot {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 5px; font-size: 10px; font-weight: 700;
+      font-family: var(--mono); color: #fff;
+    }
+    .out-split { display: grid; grid-template-columns: 1.35fr .9fr; gap: 6px; }
+    .mini-chip {
+      border: 1px dashed var(--line-2); background: var(--bg2); border-radius: 7px;
+      padding: 5px 7px; font-size: 10.5px; line-height: 1.3; text-align: center;
+      cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .mini-chip:hover { border-color: var(--accent); }
+    .mini-chip b { display: block; font-family: var(--mono); font-size: 11px; color: var(--ink); }
+    .mini-chip span { color: var(--ink-3); font-size: 9.8px; }
+
+    .env-grid {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      margin-top: 4px;
+    }
+    .env-col { display: flex; flex-direction: column; gap: 4px; }
+    .env-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 6px;
+      padding: 4px 8px; font-size: 10.5px; font-weight: 600; color: var(--ink-2);
+    }
+    .env-pill i { font-style: normal; font-family: var(--mono); color: var(--accent); font-weight: 700; }
+    .loop-ring {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1.5px dashed var(--line-2); display: grid; place-items: center;
+      font-size: 15px; color: var(--accent);
+      transition: transform .8s var(--ease);
+    }
+    .box.lit-blue .loop-ring { border-color: var(--blue); color: var(--blue); transform: rotate(180deg); }
+
+    /* Row 2: Parser | History Management */
+    .row-mid {
+      display: grid;
+      grid-template-columns: .78fr 1.92fr;
+      gap: 12px;
+    }
+    .op-group { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+    .op-lbl { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--ink-3); margin-top: 2px; }
+    .op-line {
+      font-family: var(--mono); font-size: 10px; padding: 3px 6px; border-radius: 5px;
+      background: var(--bg2); border: 1px solid var(--line); color: var(--ink-2);
+      cursor: pointer; transition: transform .18s, border-color .18s, background .18s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .op-line:hover { transform: translateX(2px); border-color: var(--accent); }
+    .op-line.hi-cyan { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); font-weight: 600; }
+    .op-line.hi-amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 600; }
+    .op-line.hi-green { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .hist-grid {
+      display: grid; grid-template-columns: .86fr 1.34fr; gap: 10px; align-items: start;
+    }
+    .h-slots { display: flex; flex-direction: column; gap: 7px; }
+    .slot-block { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+    .slot-lbl { font-family: var(--mono); font-size: 9.8px; font-weight: 600; color: var(--ink-3); margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .slot-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .t-slot {
+      width: 24px; height: 22px; border-radius: 5px;
+      display: grid; place-items: center;
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      border: 1px solid var(--line-2); background: var(--bg1); color: var(--ink);
+      transition: all .35s var(--ease);
+    }
+    .t-slot.folded { height: 13px; margin-top: 9px; background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-size: 9px; }
+    .t-slot.unfolded-now { background: var(--cyan-soft); border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+    .t-slot.new-turn { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .t-slot.hidden-slot { opacity: .22; border-style: dashed; }
+
+    .ft-stack {
+      display: flex; flex-direction: column; gap: 3px;
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 6px;
+    }
+    .ft-item {
+      border-radius: 6px; background: var(--bg1); border: 1px solid var(--line);
+      padding: 4px 8px; font-size: 10.2px; line-height: 1.35;
+      display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; align-items: start;
+      transition: background .35s var(--ease), border-color .35s var(--ease), padding .35s var(--ease), opacity .35s;
+      cursor: pointer;
+    }
+    .ft-item:hover { border-color: var(--line-2); }
+    .ft-num { font-family: var(--mono); font-weight: 700; color: var(--ink-3); font-size: 10px; }
+    .ft-body { min-width: 0; color: var(--ink-2); }
+    .ft-body b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+    .ft-tag {
+      font-family: var(--mono); font-size: 9px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+    }
+    .ft-item.is-folded { background: var(--amber-soft); border-color: rgba(184, 107, 17, .35); padding: 3px 8px; }
+    .ft-item.is-folded .ft-tag { background: var(--amber); color: #fff; }
+    .ft-item.just-unfolded { background: var(--cyan-soft); border-color: var(--cyan); }
+    .ft-item.just-unfolded .ft-tag { background: var(--cyan); color: #fff; }
+    .ft-item.just-added { background: var(--blue-soft); border-color: var(--blue); }
+    .ft-item.just-added .ft-tag { background: var(--blue); color: #fff; }
+    .ft-item.pending-turn { opacity: 0; max-height: 0; padding: 0 8px; overflow: hidden; border-width: 0; margin: 0; }
+
+    /* Row 3: Graph Management */
+    .graph-grid {
+      display: grid; grid-template-columns: 1.08fr 1.32fr; gap: 12px; align-items: center;
+    }
+    .g-stage {
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 9px;
+      padding: 8px; position: relative;
+    }
+    #g-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .g-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.8; transition: opacity .4s, stroke .4s, stroke-dasharray .4s; }
+    .g-edge.hidden { opacity: 0; }
+    .g-edge.new-edge { stroke: var(--violet); stroke-width: 2.3; }
+    .g-edge.retracted { stroke-dasharray: 4 3; opacity: .38; stroke: var(--rose); }
+
+    .g-node { cursor: pointer; transition: opacity .4s var(--ease), transform .4s var(--ease); }
+    .g-node.hidden { opacity: 0; transform: scale(.6); pointer-events: none; }
+    .g-node.retracted { opacity: .42; }
+    .g-node circle { stroke-width: 2; transition: fill .35s, stroke .35s, r .25s; }
+    .g-node:hover circle { filter: brightness(1.08); }
+    .g-node text { font-family: var(--mono); font-size: 11px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .g-node.retracted circle { fill: transparent !important; stroke: var(--rose) !important; stroke-dasharray: 3 2; }
+    .g-node.retracted text { fill: var(--rose); }
+    .g-badge {
+      font-family: var(--mono); font-size: 9px; font-weight: 700;
+      opacity: 0; transition: opacity .35s var(--ease);
+    }
+    .g-badge.on { opacity: 1; }
+
+    .g-summary {
+      margin-top: 6px; padding: 6px 8px; border-radius: 7px;
+      background: var(--bg1); border: 1px solid var(--line);
+      font-size: 10.5px; line-height: 1.4; color: var(--ink-2);
+    }
+    .g-summary b { color: var(--accent); }
+
+    .g-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .gop-card {
+      background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
+      padding: 7px 9px; cursor: pointer;
+      transition: border-color .25s, background .25s, transform .25s;
+    }
+    .gop-card:hover { transform: translateY(-1px); border-color: var(--line-2); }
+    .gop-card.active-add { background: var(--accent-soft); border-color: var(--accent); }
+    .gop-card.active-edit { background: var(--blue-soft); border-color: var(--blue); }
+    .gop-card.active-link { background: var(--violet-soft); border-color: var(--violet); }
+    .gop-card.active-rem { background: var(--rose-soft); border-color: var(--rose); }
+    .gop-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .gop-name { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--ink); }
+    .gop-target { font-family: var(--mono); font-size: 9.8px; color: var(--ink-3); }
+    .gop-desc { font-size: 10.3px; line-height: 1.35; color: var(--ink-2); }
+
+    /* XML Inspector Popover */
+    .inspector {
+      position: fixed; left: 18px; bottom: 16px; z-index: 30;
+      max-width: min(520px, calc(100vw - 340px));
+      background: var(--bg1); border: 1.5px solid var(--accent);
+      border-radius: 11px; padding: 10px 13px; box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+      font-size: 11.5px;
+    }
+    .inspector[hidden] { display: none; }
+    .ins-hd { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 5px; }
+    .ins-title { font-family: var(--mono); font-weight: 700; font-size: 11px; color: var(--accent); }
+    .ins-close { border: 0; background: transparent; color: var(--ink-3); font-size: 16px; cursor: pointer; }
+    .ins-pre {
+      font-family: var(--mono); font-size: 10.8px; line-height: 1.5;
+      background: var(--bg2); border-radius: 6px; padding: 7px 9px; overflow-x: auto; color: var(--ink);
+    }
+
+    /* ── Right Narrative Beat Rail ── */
+    .rail {
+      background: var(--bg1); border-left: 1px solid var(--line);
+      display: flex; flex-direction: column; max-height: 100vh; position: sticky; top: 0;
+    }
+    body.embed .rail { max-height: none; position: static; }
+    .rail-top { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .rail-kicker {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3);
+    }
+    .controls { display: flex; gap: 5px; margin-top: 9px; }
+    .cbtn {
+      flex: 1; appearance: none; border: 1px solid var(--line-2); background: var(--bg2);
+      color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 600;
+      padding: 6px 8px; border-radius: 7px; cursor: pointer;
+      transition: background .18s, border-color .18s, color .18s;
+    }
+    .cbtn:hover { border-color: var(--accent); }
+    .cbtn.primary { flex: 1.6; background: var(--accent); border-color: var(--accent); color: #fff; }
+    [data-theme="dark"] .cbtn.primary { color: #061811; }
+
+    .meter-box {
+      margin-top: 10px; background: var(--bg2); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 9px;
+    }
+    .meter-hd { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--ink-2); margin-bottom: 4px; }
+    .meter-hd b { color: var(--accent); }
+    .meter-bar { height: 6px; border-radius: 999px; background: var(--bg3); overflow: hidden; }
+    .meter-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .55s var(--ease); width: 72%; }
+
+    .beats {
+      flex: 1; overflow-y: auto; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .beat {
+      text-align: left; appearance: none; width: 100%;
+      background: transparent; border: 1px solid transparent; border-radius: 9px;
+      padding: 8px 10px; cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    .beat:hover { background: var(--bg2); }
+    .beat[data-state="now"] {
+      background: var(--accent-soft); border-color: var(--accent);
+    }
+    .beat[data-state="done"] .b-idx { color: var(--accent); }
+    .b-row { display: flex; align-items: center; gap: 7px; }
+    .b-idx { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--ink-3); }
+    .b-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .b-desc { font-size: 11px; line-height: 1.45; color: var(--ink-2); margin-top: 3px; padding-left: 22px; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .row-top, .row-mid, .hist-grid, .graph-grid { grid-template-columns: 1fr; }
+      .rail { border-left: 0; border-top: 1px solid var(--line); }
+      .inspector { right: 16px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="canvas-wrap" id="canvasWrap">
+    <svg id="wires" aria-hidden="true"></svg>
+
+    <div class="diagram" id="diagram">
+      <!-- TOP TIER: Turn Loop -->
+      <div class="row-top">
+        <div class="box" id="box-turn-t">
+          <div class="b-hd">
+            <span class="b-title">t-th Turn</span>
+            <span class="b-formula">c<sub>t-1</sub> = F<sub>t-1</sub> &oplus; G<sub>t-1</sub></span>
+          </div>
+          <div class="llm-bar" id="anchor-llm-t">
+            <span class="llm-sym">&pi;<sub>&theta;</sub></span>
+            <span class="brand-dot" style="background:#10a37f" title="OpenAI-compatible">OA</span>
+            <span class="brand-dot" style="background:#d97757" title="Anthropic Claude">CL</span>
+            <span class="brand-dot" style="background:#6950ef" title="Qwen3.6 / Qwen3.8">QW</span>
+            <span class="brand-dot" style="background:#4d6bfe" title="DeepSeek">DS</span>
+          </div>
+          <div class="out-split">
+            <div class="mini-chip" id="chip-raw-out" data-inspect="raw">
+              <b>(r'<sub>t</sub>, h'<sub>t</sub>)</b>
+              <span>Reasoning + &lt;graph&gt;</span>
+            </div>
+            <div class="mini-chip" id="chip-tool-call" data-inspect="tool">
+              <b>a<sub>t</sub></b>
+              <span>Native Tool Calls</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="box" id="box-harness">
+          <div class="b-hd">
+            <span class="b-title">Environment &amp; Harness H</span>
+            <span class="b-formula" style="color:var(--blue);background:var(--blue-soft)">Unmodified Tools</span>
+          </div>
+          <div class="env-grid">
+            <div class="env-col">
+              <div class="env-pill"><i>&gt;_</i> Terminal-Bench</div>
+              <div class="env-pill"><i>&#128269;</i> BrowseComp-Plus</div>
+              <div class="env-pill"><i>&#128196;</i> QwenClawBench</div>
+            </div>
+            <div class="loop-ring" title="Environment execution loop">&#8635;</div>
+            <div class="env-col">
+              <div class="env-pill"><i>H</i> mini-SWE-agent</div>
+              <div class="env-pill"><i>H</i> ReAct + BM25</div>
+              <div class="env-pill" id="anchor-ot"><i>o<sub>t</sub></i> Tool Results</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box" id="box-turn-next">
+          <div class="b-hd">
+            <span class="b-title">(t+1)-th Turn</span>
+            <span class="b-formula">Next Input</span>
+          </div>
+          <div class="mini-chip" id="anchor-ct" data-inspect="ct" style="margin-bottom:6px;border-style:solid">
+            <b>c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></b>
+            <span>Lean Critical History + Working Graph</span>
+          </div>
+          <div class="llm-bar" style="margin-bottom:0">
+            <span class="llm-sym">&pi;<sub>&theta;</sub>(&middot; | c<sub>t</sub>) &rarr; (r'<sub>t+1</sub>, h'<sub>t+1</sub>, a<sub>t+1</sub>)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE TIER: Parser + History Management -->
+      <div class="row-mid">
+        <div class="box" id="box-parser">
+          <div class="b-hd">
+            <span class="b-title">Parser</span>
+            <span class="b-formula">Split &lt;graph&gt;</span>
+          </div>
+          <div style="display:flex;gap:5px;margin-bottom:5px">
+            <span class="op-line" style="flex:1;text-align:center"><b>r<sub>t</sub></b> pure think</span>
+            <span class="op-line" style="flex:1;text-align:center"><b>h<sub>t</sub></b> pure reply</span>
+          </div>
+          <div class="op-group">
+            <div class="op-lbl">u<sub>t</sub><sup>T</sup> &middot; History Ops</div>
+            <div class="op-line" id="op-unfold-2" data-inspect="unfold">op="unfold" turns="2"</div>
+            <div class="op-line" id="op-fold-1" data-inspect="fold">op="fold" turns="1,6"</div>
+            <div class="op-lbl">u<sub>t</sub><sup>G</sup> &middot; Graph Ops</div>
+            <div class="op-line" id="op-g-add" data-inspect="add">op="add" id="f9" parents="s1"</div>
+            <div class="op-line" id="op-g-edit" data-inspect="edit">op="edit" id="s4" status="done"</div>
+            <div class="op-line" id="op-g-link" data-inspect="link">op="link" id="f8" parents="s2"</div>
+            <div class="op-line" id="op-g-rem" data-inspect="remove">op="remove" id="p3"</div>
+          </div>
+        </div>
+
+        <div class="box" id="box-history">
+          <div class="b-hd">
+            <span class="b-title">History Management T</span>
+            <span class="b-formula">F<sub>t</sub> = T(H<sub>t</sub>, U<sub>t</sub>) &middot; Reversible Whole-Turn Fold / Unfold</span>
+          </div>
+          <div class="hist-grid">
+            <div class="h-slots">
+              <div class="slot-block">
+                <div class="slot-lbl"><span>H<sub>t</sub> Native History</span><span>Lossless</span></div>
+                <div class="slot-row">
+                  <span class="t-slot">1</span><span class="t-slot">2</span><span class="t-slot">3</span>
+                  <span class="t-slot">4</span><span class="t-slot">5</span><span class="t-slot">6</span>
+                  <span class="t-slot hidden-slot" id="h-slot-7">7</span>
+                </div>
+              </div>
+              <div class="slot-block">
+                <div class="slot-lbl"><span id="u-state-lbl">U<sub>t-1</sub> Active Folds</span><span id="u-set-txt">{2, 4}</span></div>
+                <div class="slot-row">
+                  <span class="t-slot" id="u-slot-1">1</span>
+                  <span class="t-slot folded" id="u-slot-2">2</span>
+                  <span class="t-slot" id="u-slot-3">3</span>
+                  <span class="t-slot folded" id="u-slot-4">4</span>
+                  <span class="t-slot" id="u-slot-5">5</span>
+                  <span class="t-slot" id="u-slot-6">6</span>
+                  <span class="t-slot hidden-slot" id="u-slot-7">7</span>
+                </div>
+              </div>
+              <div class="slot-block" id="turn7-incoming" style="opacity:.45;transition:opacity .35s,border-color .35s">
+                <div class="slot-lbl"><span>Incoming Turn (h<sub>7</sub>, a<sub>7</sub>, o<sub>7</sub>)</span><span>Step t</span></div>
+                <div style="font-family:var(--mono);font-size:9.8px;color:var(--ink-2);line-height:1.4">
+                  h<sub>t</sub>: Check allocation.<br>a<sub>t</sub>: Run analysis script.<br>o<sub>t</sub>: Total = 970 questions.
+                </div>
+              </div>
+            </div>
+
+            <div class="ft-stack" id="ft-stack">
+              <div class="ft-item" id="ft-1" data-inspect="fold">
+                <span class="ft-num">1</span>
+                <div class="ft-body" id="ft-1-body"><b>h<sub>1</sub>,a<sub>1</sub>,o<sub>1</sub>:</b> Read budget &amp; runtime spec ($500 cap, 3h limit; 11.4k raw chars)</div>
+                <span class="ft-tag" id="ft-1-tag">FULL</span>
+              </div>
+              <div class="ft-item is-folded" id="ft-2" data-inspect="unfold">
+                <span class="ft-num">2</span>
+                <div class="ft-body" id="ft-2-body"><b>note:</b> Pilot CSV checked earlier [unfold turns="2"]</div>
+                <span class="ft-tag" id="ft-2-tag">FOLDED</span>
+              </div>
+              <div class="ft-item" id="ft-3">
+                <span class="ft-num">3</span>
+                <div class="ft-body"><b>h<sub>3</sub>,a<sub>3</sub>,o<sub>3</sub>:</b> Read draft allocation CSV &rarr; 1,050 questions (target: 970)</div>
+                <span class="ft-tag">FULL</span>
+              </div>
+              <div class="ft-item is-folded" id="ft-4">
+                <span class="ft-num">4</span>
+                <div class="ft-body"><b>note:</b> Number formats are fixed.</div>
+                <span class="ft-tag">FOLDED</span>
+              </div>
+              <div class="ft-item" id="ft-5">
+                <span class="ft-num">5</span>
+                <div class="ft-body"><b>h<sub>5</sub>,a<sub>5</sub>,o<sub>5</sub>:</b> Edit request-start simulation loop &rarr; patch applied</div>
+                <span class="ft-tag">FULL</span>
+              </div>
+              <div class="ft-item" id="ft-6" data-inspect="fold">
+                <span class="ft-num">6</span>
+                <div class="ft-body" id="ft-6-body"><b>h<sub>6</sub>,a<sub>6</sub>,o<sub>6</sub>:</b> Verbose intermediate allocation log (970 items; 12.8k raw chars)</div>
+                <span class="ft-tag" id="ft-6-tag">FULL</span>
+              </div>
+              <div class="ft-item pending-turn" id="ft-7" data-inspect="tool">
+                <span class="ft-num">7</span>
+                <div class="ft-body"><b>h<sub>7</sub>,a<sub>7</sub>,o<sub>7</sub>:</b> Run final analysis &rarr; 970 questions verified (target: 970)</div>
+                <span class="ft-tag">NEW</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM TIER: Graph Management -->
+      <div class="box" id="box-graph">
+        <div class="b-hd">
+          <span class="b-title">Graph Management G &middot; Task q: Design a model evaluation plan</span>
+          <span class="b-formula">G<sub>t</sub> = G(G<sub>t-1</sub>, u<sub>t</sub><sup>G</sup>) &middot; {add, edit, link, remove}</span>
+        </div>
+        <div class="graph-grid">
+          <div class="g-stage">
+            <svg id="g-svg" viewBox="0 0 430 198" role="img" aria-label="Working graph transition from G_t-1 to G_t">
+              <!-- Edges -->
+              <line class="g-edge" x1="215" y1="30" x2="78" y2="92"/>
+              <line class="g-edge" x1="215" y1="30" x2="170" y2="92"/>
+              <line class="g-edge" id="edge-g-p3" x1="215" y1="30" x2="262" y2="92"/>
+              <line class="g-edge" x1="215" y1="30" x2="354" y2="92"/>
+              <line class="g-edge" x1="78" y1="92" x2="128" y2="162"/>
+              <line class="g-edge hidden" id="edge-s1-f9" x1="78" y1="92" x2="48" y2="162"/>
+              <line class="g-edge hidden" id="edge-s2-f8" x1="170" y1="92" x2="128" y2="162"/>
+
+              <!-- Nodes -->
+              <g class="g-node" id="gn-g" data-inspect="ct">
+                <circle cx="215" cy="30" r="17" fill="#3b5bdb" stroke="#2b44a8"/>
+                <text x="215" y="30">g</text>
+              </g>
+              <g class="g-node" id="gn-s1" data-inspect="add">
+                <circle cx="78" cy="92" r="16" fill="#2b8a6e" stroke="#1d6650"/>
+                <text x="78" y="92">s1</text>
+              </g>
+              <g class="g-node" id="gn-s2" data-inspect="link">
+                <circle cx="170" cy="92" r="16" fill="#2b8a6e" stroke="#1d6650"/>
+                <text x="170" y="92">s2</text>
+              </g>
+              <g class="g-node" id="gn-p3" data-inspect="remove">
+                <circle cx="262" cy="92" r="16" fill="#707b8c" stroke="#535d6c"/>
+                <text x="262" y="92">p3</text>
+              </g>
+              <g class="g-node" id="gn-s4" data-inspect="edit">
+                <circle id="gn-s4-circ" cx="354" cy="92" r="16" fill="#c97a16" stroke="#9c5d0e"/>
+                <text x="354" y="92">s4</text>
+              </g>
+              <g class="g-node hidden" id="gn-f9" data-inspect="add">
+                <circle cx="48" cy="162" r="16" fill="#146c54" stroke="#0d4d3b"/>
+                <text x="48" y="162">f9</text>
+              </g>
+              <g class="g-node" id="gn-f8" data-inspect="link">
+                <circle cx="128" cy="162" r="16" fill="#1d5ba6" stroke="#144178"/>
+                <text x="128" y="162">f8</text>
+              </g>
+
+              <!-- Callout Badges -->
+              <text class="g-badge" id="bdg-f9" x="48" y="191" text-anchor="middle" fill="var(--accent)">+ New Finding!</text>
+              <text class="g-badge" id="bdg-f8" x="175" y="166" text-anchor="start" fill="var(--violet)">Linked s2 &rarr; f8!</text>
+              <text class="g-badge" id="bdg-p3" x="262" y="121" text-anchor="middle" fill="var(--rose)">Plan Removed!</text>
+              <text class="g-badge" id="bdg-s4" x="354" y="121" text-anchor="middle" fill="var(--blue)">status="done"</text>
+            </svg>
+            <div class="g-summary" id="g-summary-txt">
+              <b>G<sub>t-1</sub> State:</b> Results from 5 models are recorded in <code>f8</code>, while subgoal <code>s4</code> (time &amp; budget) is still pending.
+            </div>
+          </div>
+
+          <div class="g-ops">
+            <div class="gop-card" id="card-add" data-inspect="add">
+              <div class="gop-hd"><span class="gop-name">1. Add</span><span class="gop-target">id="f9" &middot; finding</span></div>
+              <div class="gop-desc">Attach <i>"Keep questions that separate models"</i> under subgoal <code>s1</code> (Read data &amp; reports).</div>
+            </div>
+            <div class="gop-card" id="card-edit" data-inspect="edit">
+              <div class="gop-hd"><span class="gop-name">2. Edit</span><span class="gop-target">id="s4" &middot; subgoal</span></div>
+              <div class="gop-desc">Update <code>s4</code> (Check time &amp; budget) in-place from <code>pending</code> &rarr; <code>done</code>.</div>
+            </div>
+            <div class="gop-card" id="card-link" data-inspect="link">
+              <div class="gop-hd"><span class="gop-name">3. Link</span><span class="gop-target">id="f8" &rarr; s2</span></div>
+              <div class="gop-desc">Connect existing pilot finding <code>f8</code> (600 records) to <code>s2</code> (Check question quality).</div>
+            </div>
+            <div class="gop-card" id="card-rem" data-inspect="remove">
+              <div class="gop-hd"><span class="gop-name">4. Remove</span><span class="gop-target">id="p3" &middot; plan</span></div>
+              <div class="gop-desc">Retract completed plan <code>p3</code> from serialized context while keeping internal audit history.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspector" id="inspector" hidden>
+      <div class="ins-hd">
+        <span class="ins-title" id="ins-title">Protocol Inspector</span>
+        <button class="ins-close" id="ins-close" aria-label="Close">&times;</button>
+      </div>
+      <pre class="ins-pre" id="ins-pre"></pre>
+    </div>
+  </div>
+
+  <!-- RIGHT RAIL -->
+  <aside class="rail">
+    <div class="rail-top">
+      <div class="rail-kicker">
+        <span>Figure 2 &middot; Live Walkthrough</span>
+        <span id="beat-counter">01 / 07</span>
+      </div>
+      <div class="controls">
+        <button class="cbtn" id="btn-prev" type="button" aria-label="Previous step">&#8249; Prev</button>
+        <button class="cbtn primary" id="btn-play" type="button">&#9654; Play</button>
+        <button class="cbtn" id="btn-next" type="button" aria-label="Next step">Next &#8250;</button>
+        <button class="cbtn" id="btn-all" type="button">Full</button>
+      </div>
+      <div class="meter-box">
+        <div class="meter-hd"><span>Active Context Window</span><b id="ctx-meter-lbl">36.4k chars</b></div>
+        <div class="meter-bar"><div class="meter-fill" id="ctx-meter-fill"></div></div>
+      </div>
+    </div>
+    <div class="beats" id="beats"></div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var INSPECT = {
+    raw: {
+      title: 'Raw Model Output (r\'_t, h\'_t) with <graph> Block',
+      code: '<think>Pilot CSV needs re-checking on turn 2; turns 1 and 6 can now be folded.</think>\n<graph>\n  <node op="unfold" turns="2"/>\n  <node op="fold" turns="1">Budget is $500; limit is 3 hours.</node>\n  <node op="fold" turns="6">The allocation totals 970.</node>\n  <node op="add" id="f9" type="finding" parents="s1">Keep questions that separate models.</node>\n  <node op="edit" id="s4" status="done"/>\n  <node op="link" id="f8" parents="s2"/>\n  <node op="remove" id="p3"/>\n</graph>\nChecking the final question count with the analysis script.'
+    },
+    tool: {
+      title: 'Unmodified Native Tool Execution (a_t -> o_t)',
+      code: 'Tool Call a_t : bash({"command": "python analyze_allocation.py"})\nTool Result o_t: "970 questions verified (target: 970); 5 model cohorts balanced."'
+    },
+    unfold: {
+      title: 'Selective Unfold — Lossless Turn Recovery from H_t',
+      code: '<node op="unfold" turns="2"/>\n\nRestored into F_t at original slot #2:\n  h_2: Inspect the pilot results.\n  a_2: read_file("pilot_results.csv")\n  o_2: 600 records across 5 models (columns: qid, pass_rate, discriminative_gap)'
+    },
+    fold: {
+      title: 'Whole-Turn Fold — Atomic (h_i, a_i, o_i) Compaction',
+      code: '<node op="fold" turns="1">Budget is $500; limit is 3 hours.</node>\n<node op="fold" turns="6">The allocation totals 970.</node>\n\nReplaces assistant text + tool calls + verbose tool outputs in F_t\nwhile keeping original turns intact in H_t for future unfold.'
+    },
+    add: {
+      title: 'Graph Add — Structured Finding Under Subgoal',
+      code: '<node op="add" id="f9" type="finding" parents="s1">\n  Keep questions that separate models.\n</node>'
+    },
+    edit: {
+      title: 'Graph Edit — In-Place State Revision',
+      code: '<node op="edit" id="s4" status="done"/>\n\nRevises existing node s4 ("Check time and budget") without appending duplicate notes.'
+    },
+    link: {
+      title: 'Graph Link — Multi-Parent Evidence Connection',
+      code: '<node op="link" id="f8" parents="s2"/>\n\nLinks finding f8 ("Pilot: 600 records from 5 models") to both s1 and s2.'
+    },
+    remove: {
+      title: 'Graph Remove — Prune Superseded Nodes',
+      code: '<node op="remove" id="p3"/>\n\nExcludes completed plan p3 from serialized G_t while retaining its version history internally.'
+    },
+    ct: {
+      title: 'Next-Turn Context c_t = F_t ⊕ G_t',
+      code: '[ Critical History F_t: folded notes {1,4,6} + full turns {2,3,5,7} ]\n+ Serialized Working Graph G_t:\n<graph>\n  <node id="g" type="goal">Design a model evaluation plan.</node>\n  <node id="s1" type="subgoal" parents="g" status="active">Read data and reports.</node>\n  <node id="s2" type="subgoal" parents="g" status="active">Check question quality.</node>\n  <node id="s4" type="subgoal" parents="g" status="done" v="2">Check time and budget.</node>\n  <node id="f8" type="finding" parents="s1,s2">Pilot: 600 records from 5 models.</node>\n  <node id="f9" type="finding" parents="s1">Keep questions that separate models.</node>\n</graph>'
+    }
+  };
+
+  var BEATS = [
+    {
+      name: 'Policy Generation',
+      group: 0,
+      desc: 'Given c<sub>t-1</sub> = F<sub>t-1</sub> &oplus; G<sub>t-1</sub>, the frozen LLM &pi;<sub>&theta;</sub> emits reasoning r\'<sub>t</sub>, reply h\'<sub>t</sub> (with a <code>&lt;graph&gt;</code> block), and native tool calls a<sub>t</sub>.',
+      lit: [['box-turn-t', 'lit']],
+      wires: ['w-t-parser', 'w-t-harness'],
+      wireCls: '',
+      unfolded2: false, folded16: false, turn7: false,
+      gAdd: false, gEdit: false, gLink: false, gRem: false,
+      meter: ['36.4k chars', '68%']
+    },
+    {
+      name: 'Parser Extraction',
+      group: 0,
+      desc: 'The gateway parser strips <code>&lt;graph&gt;</code> markup to obtain clean (r<sub>t</sub>, h<sub>t</sub>) alongside history ops u<sub>t</sub><sup>T</sup> (unfold 2; fold 1,6) and graph ops u<sub>t</sub><sup>G</sup>.',
+      lit: [['box-turn-t', 'lit'], ['box-parser', 'lit']],
+      wires: ['w-t-parser'],
+      wireCls: '',
+      unfolded2: false, folded16: false, turn7: false,
+      gAdd: false, gEdit: false, gLink: false, gRem: false,
+      meter: ['36.4k chars', '68%']
+    },
+    {
+      name: 'Native Harness Execution',
+      group: 0,
+      desc: 'The unmodified harness H executes native tool calls a<sub>t</sub> in the environment and appends (h<sub>t</sub>, a<sub>t</sub>, o<sub>t</sub>) as Turn 7 in lossless Native History H<sub>t</sub>.',
+      lit: [['box-harness', 'lit-blue'], ['box-history', 'lit-blue']],
+      wires: ['w-t-harness', 'w-harness-hist'],
+      wireCls: 'blue',
+      unfolded2: false, folded16: false, turn7: true,
+      gAdd: false, gEdit: false, gLink: false, gRem: false,
+      meter: ['41.2k chars', '78%']
+    },
+    {
+      name: 'Selective Unfold (Turn 2)',
+      group: 1,
+      desc: 'History Management T applies <code>op="unfold" turns="2"</code>, restoring Turn 2\'s full CSV observation from H<sub>t</sub> back into its exact slot in F<sub>t</sub>.',
+      lit: [['box-parser', 'lit-cyan'], ['box-history', 'lit-cyan']],
+      wires: ['w-parser-hist'],
+      wireCls: 'cyan',
+      unfolded2: true, folded16: false, turn7: true,
+      gAdd: false, gEdit: false, gLink: false, gRem: false,
+      meter: ['46.8k chars', '88%']
+    },
+    {
+      name: 'Whole-Turn Fold (Turns 1 & 6)',
+      group: 2,
+      desc: '<code>op="fold" turns="1,6"</code> replaces two verbose turns (24.2k raw chars) with compact 1-line summary notes in F<sub>t</sub> while keeping H<sub>t</sub> intact.',
+      lit: [['box-parser', 'lit-amber'], ['box-history', 'lit-amber']],
+      wires: ['w-parser-hist'],
+      wireCls: 'amber',
+      unfolded2: true, folded16: true, turn7: true,
+      gAdd: false, gEdit: false, gLink: false, gRem: false,
+      meter: ['21.5k chars', '40%']
+    },
+    {
+      name: 'Working-Graph Revision',
+      group: 3,
+      desc: 'Graph Management G adds finding <code>f9</code> under <code>s1</code>, marks subgoal <code>s4</code> done, links pilot evidence <code>f8</code> to <code>s2</code>, and retracts completed plan <code>p3</code>.',
+      lit: [['box-parser', 'lit'], ['box-graph', 'lit']],
+      wires: ['w-parser-graph'],
+      wireCls: '',
+      unfolded2: true, folded16: true, turn7: true,
+      gAdd: true, gEdit: true, gLink: true, gRem: true,
+      meter: ['22.1k chars', '42%']
+    },
+    {
+      name: 'Next-Turn Assembly c_t = F_t ⊕ G_t',
+      group: 4,
+      desc: 'Critical history F<sub>t</sub> and serialized working graph G<sub>t</sub> concatenate into c<sub>t</sub> (&minus;40% leaner, zero lost findings) for Turn t+1.',
+      lit: [['box-history', 'lit'], ['box-graph', 'lit'], ['box-turn-next', 'lit']],
+      wires: ['w-hist-next', 'w-graph-next'],
+      wireCls: '',
+      unfolded2: true, folded16: true, turn7: true,
+      gAdd: true, gEdit: true, gLink: true, gRem: true,
+      meter: ['22.1k chars (-40%)', '42%']
+    }
+  ];
+
+  var beatsEl = document.getElementById('beats');
+  var beatBtns = BEATS.map(function (b, idx) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'beat';
+    btn.innerHTML =
+      '<div class="b-row"><span class="b-idx">0' + (idx + 1) + '</span><span class="b-name">' + b.name + '</span></div>' +
+      '<div class="b-desc">' + b.desc + '</div>';
+    btn.addEventListener('click', function () {
+      stopAuto();
+      renderBeat(idx, true);
+    });
+    beatsEl.appendChild(btn);
+    return btn;
+  });
+
+  /* Build dynamic SVG connectors between boxes */
+  var wireSvg = document.getElementById('wires');
+  var wrapEl = document.getElementById('canvasWrap');
+  var wirePaths = {};
+
+  function pt(el, rx, ry) {
+    var wr = wrapEl.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    return [r.left - wr.left + r.width * rx, r.top - wr.top + r.height * ry];
+  }
+
+  function buildWires() {
+    var wr = wrapEl.getBoundingClientRect();
+    wireSvg.setAttribute('viewBox', '0 0 ' + Math.max(10, wr.width) + ' ' + Math.max(10, wr.height));
+    while (wireSvg.firstChild) wireSvg.removeChild(wireSvg.firstChild);
+    wirePaths = {};
+    if (wr.width < 720) return;
+
+    var rawOut = document.getElementById('chip-raw-out');
+    var toolOut = document.getElementById('chip-tool-call');
+    var boxParser = document.getElementById('box-parser');
+    var boxHarness = document.getElementById('box-harness');
+    var boxHist = document.getElementById('box-history');
+    var boxGraph = document.getElementById('box-graph');
+    var boxNext = document.getElementById('box-turn-next');
+
+    var defs = [
+      { id: 'w-t-parser', pts: [pt(rawOut, 0.5, 1), pt(boxParser, 0.5, 0)] },
+      { id: 'w-t-harness', pts: [pt(toolOut, 1, 0.5), pt(boxHarness, 0, 0.52)] },
+      { id: 'w-harness-hist', pts: [pt(boxHarness, 0.72, 1), pt(boxHist, 0.42, 0)] },
+      { id: 'w-parser-hist', pts: [pt(boxParser, 1, 0.44), pt(boxHist, 0, 0.44)] },
+      { id: 'w-parser-graph', pts: [pt(boxParser, 0.5, 1), pt(boxGraph, 0.14, 0)] },
+      { id: 'w-hist-next', pts: [pt(boxHist, 0.86, 0), pt(boxNext, 0.38, 1)] },
+      { id: 'w-graph-next', pts: [pt(boxGraph, 0.97, 0.5), [wr.width - 8, pt(boxGraph, 0.97, 0.5)[1]], [wr.width - 8, pt(boxNext, 0.9, 0.5)[1]], pt(boxNext, 1, 0.5)] }
+    ];
+
+    defs.forEach(function (d) {
+      var p = document.createElementNS(SVGNS, 'path');
+      var cmd = d.pts.map(function (xy, i) { return (i === 0 ? 'M' : 'L') + xy[0].toFixed(1) + ',' + xy[1].toFixed(1); }).join(' ');
+      p.setAttribute('d', cmd);
+      p.setAttribute('class', 'w-base');
+      wireSvg.appendChild(p);
+      wirePaths[d.id] = { el: p, pts: d.pts };
+    });
+  }
+
+  var activePulses = [];
+  function clearPulses() {
+    activePulses.forEach(function (item) {
+      if (item.raf) cancelAnimationFrame(item.raf);
+      if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el);
+    });
+    activePulses = [];
+  }
+
+  function animatePulse(wireId, colorVar) {
+    if (reduce || !wirePaths[wireId]) return;
+    var pathEl = wirePaths[wireId].el;
+    var len = pathEl.getTotalLength();
+    if (!len) return;
+    var c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('r', '4.8');
+    c.setAttribute('class', 'w-pulse');
+    if (colorVar) c.style.fill = 'var(--' + colorVar + ')';
+    wireSvg.appendChild(c);
+    var rec = { el: c, raf: 0 };
+    activePulses.push(rec);
+    var start = null, dur = 760;
+    function step(ts) {
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / dur);
+      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      var ptNow = pathEl.getPointAtLength(e * len);
+      c.setAttribute('cx', ptNow.x.toFixed(1));
+      c.setAttribute('cy', ptNow.y.toFixed(1));
+      if (t < 1) {
+        rec.raf = requestAnimationFrame(step);
+      } else {
+        if (c.parentNode) c.parentNode.removeChild(c);
+      }
+    }
+    rec.raf = requestAnimationFrame(step);
+  }
+
+  var curBeat = 0, playing = false, playTimer = null;
+
+  function applyDomState(b, showAllMode) {
+    var boxes = ['box-turn-t', 'box-harness', 'box-turn-next', 'box-parser', 'box-history', 'box-graph'];
+    boxes.forEach(function (id) {
+      var el = document.getElementById(id);
+      el.className = 'box' + (showAllMode ? '' : ' dim');
+    });
+    if (!showAllMode) {
+      b.lit.forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        el.classList.remove('dim');
+        el.classList.add(pair[1]);
+      });
+    }
+
+    Object.keys(wirePaths).forEach(function (k) {
+      wirePaths[k].el.setAttribute('class', 'w-base' + (showAllMode ? ' solid' : ''));
+    });
+    clearPulses();
+    if (!showAllMode) {
+      b.wires.forEach(function (wid) {
+        if (wirePaths[wid]) {
+          wirePaths[wid].el.setAttribute('class', 'w-base active' + (b.wireCls ? ' ' + b.wireCls : ''));
+          animatePulse(wid, b.wireCls || 'accent');
+        }
+      });
+    }
+
+    /* Parser highlights */
+    document.getElementById('op-unfold-2').className = 'op-line' + (b.unfolded2 ? ' hi-cyan' : '');
+    document.getElementById('op-fold-1').className = 'op-line' + (b.folded16 ? ' hi-amber' : '');
+    document.getElementById('op-g-add').className = 'op-line' + (b.gAdd ? ' hi-green' : '');
+    document.getElementById('op-g-edit').className = 'op-line' + (b.gEdit ? ' hi-green' : '');
+    document.getElementById('op-g-link').className = 'op-line' + (b.gLink ? ' hi-green' : '');
+    document.getElementById('op-g-rem').className = 'op-line' + (b.gRem ? ' hi-green' : '');
+
+    /* History slots & F_t items */
+    document.getElementById('h-slot-7').className = 't-slot' + (b.turn7 ? ' new-turn' : ' hidden-slot');
+    document.getElementById('u-slot-7').className = 't-slot' + (b.turn7 ? ' new-turn' : ' hidden-slot');
+    document.getElementById('turn7-incoming').style.opacity = b.turn7 ? '1' : '.42';
+
+    var u2 = document.getElementById('u-slot-2');
+    var ft2 = document.getElementById('ft-2');
+    var ft2Body = document.getElementById('ft-2-body');
+    var ft2Tag = document.getElementById('ft-2-tag');
+    if (b.unfolded2) {
+      u2.className = 't-slot unfolded-now';
+      ft2.className = 'ft-item just-unfolded';
+      ft2Body.innerHTML = '<b>h<sub>2</sub>,a<sub>2</sub>,o<sub>2</sub>:</b> Inspect pilot CSV &rarr; 600 records across 5 models (restored)';
+      ft2Tag.textContent = 'UNFOLDED';
+    } else {
+      u2.className = 't-slot folded';
+      ft2.className = 'ft-item is-folded';
+      ft2Body.innerHTML = '<b>note:</b> Pilot CSV checked earlier [unfold turns="2"]';
+      ft2Tag.textContent = 'FOLDED';
+    }
+
+    var u1 = document.getElementById('u-slot-1');
+    var u6 = document.getElementById('u-slot-6');
+    var ft1 = document.getElementById('ft-1');
+    var ft6 = document.getElementById('ft-6');
+    if (b.folded16) {
+      u1.className = 't-slot folded';
+      u6.className = 't-slot folded';
+      ft1.className = 'ft-item is-folded';
+      document.getElementById('ft-1-body').innerHTML = '<b>note:</b> Budget is $500; limit is 3 hours.';
+      document.getElementById('ft-1-tag').textContent = 'FOLDED';
+      ft6.className = 'ft-item is-folded';
+      document.getElementById('ft-6-body').innerHTML = '<b>note:</b> The allocation totals 970.';
+      document.getElementById('ft-6-tag').textContent = 'FOLDED';
+      document.getElementById('u-state-lbl').innerHTML = 'U<sub>t</sub> Active Folds';
+      document.getElementById('u-set-txt').textContent = '{1, 4, 6}';
+    } else {
+      u1.className = 't-slot';
+      u6.className = 't-slot';
+      ft1.className = 'ft-item';
+      document.getElementById('ft-1-body').innerHTML = '<b>h<sub>1</sub>,a<sub>1</sub>,o<sub>1</sub>:</b> Read budget &amp; runtime spec ($500 cap, 3h limit; 11.4k raw chars)';
+      document.getElementById('ft-1-tag').textContent = 'FULL';
+      ft6.className = 'ft-item';
+      document.getElementById('ft-6-body').innerHTML = '<b>h<sub>6</sub>,a<sub>6</sub>,o<sub>6</sub>:</b> Verbose intermediate allocation log (970 items; 12.8k raw chars)';
+      document.getElementById('ft-6-tag').textContent = 'FULL';
+      document.getElementById('u-state-lbl').innerHTML = b.unfolded2 ? 'U<sub>t</sub> (partial)' : 'U<sub>t-1</sub> Active Folds';
+      document.getElementById('u-set-txt').textContent = b.unfolded2 ? '{4}' : '{2, 4}';
+    }
+
+    document.getElementById('ft-7').className = 'ft-item' + (b.turn7 ? ' just-added' : ' pending-turn');
+
+    /* Graph transitions */
+    document.getElementById('gn-f9').setAttribute('class', 'g-node' + (b.gAdd ? '' : ' hidden'));
+    document.getElementById('edge-s1-f9').setAttribute('class', 'g-edge' + (b.gAdd ? ' new-edge' : ' hidden'));
+    document.getElementById('bdg-f9').setAttribute('class', 'g-badge' + (b.gAdd ? ' on' : ''));
+    document.getElementById('card-add').className = 'gop-card' + (b.gAdd ? ' active-add' : '');
+
+    var s4Circ = document.getElementById('gn-s4-circ');
+    s4Circ.setAttribute('fill', b.gEdit ? '#1d5ba6' : '#c97a16');
+    s4Circ.setAttribute('stroke', b.gEdit ? '#144178' : '#9c5d0e');
+    document.getElementById('bdg-s4').setAttribute('class', 'g-badge' + (b.gEdit ? ' on' : ''));
+    document.getElementById('card-edit').className = 'gop-card' + (b.gEdit ? ' active-edit' : '');
+
+    document.getElementById('edge-s2-f8').setAttribute('class', 'g-edge' + (b.gLink ? ' new-edge' : ' hidden'));
+    document.getElementById('bdg-f8').setAttribute('class', 'g-badge' + (b.gLink ? ' on' : ''));
+    document.getElementById('card-link').className = 'gop-card' + (b.gLink ? ' active-link' : '');
+
+    document.getElementById('gn-p3').setAttribute('class', 'g-node' + (b.gRem ? ' retracted' : ''));
+    document.getElementById('edge-g-p3').setAttribute('class', 'g-edge' + (b.gRem ? ' retracted' : ''));
+    document.getElementById('bdg-p3').setAttribute('class', 'g-badge' + (b.gRem ? ' on' : ''));
+    document.getElementById('card-rem').className = 'gop-card' + (b.gRem ? ' active-rem' : '');
+
+    document.getElementById('g-summary-txt').innerHTML = b.gAdd
+      ? '<b>G<sub>t</sub> Updated:</b> Discriminative questions recorded in <code>f9</code>, pilot data <code>f8</code> linked to <code>s2</code>, <code>s4</code> marked done, and obsolete plan <code>p3</code> pruned.'
+      : '<b>G<sub>t-1</sub> State:</b> Results from 5 models are recorded in <code>f8</code>, while subgoal <code>s4</code> (time &amp; budget) is still pending.';
+
+    document.getElementById('ctx-meter-lbl').textContent = b.meter[0];
+    document.getElementById('ctx-meter-fill').style.width = b.meter[1];
+  }
+
+  function renderBeat(idx, notifyParent) {
+    curBeat = idx;
+    var b = BEATS[idx];
+    beatBtns.forEach(function (btn, i) {
+      btn.setAttribute('data-state', i < idx ? 'done' : (i === idx ? 'now' : 'todo'));
+    });
+    document.getElementById('beat-counter').textContent = '0' + (idx + 1) + ' / 0' + BEATS.length;
+    applyDomState(b, false);
+    if (notifyParent && window.parent !== window) {
+      try { window.parent.postMessage({ methodFollowed: b.group }, '*'); } catch (e) {}
+    }
+  }
+
+  function showFull() {
+    stopAuto();
+    applyDomState(BEATS[BEATS.length - 1], true);
+    beatBtns.forEach(function (btn) { btn.setAttribute('data-state', 'done'); });
+    document.getElementById('beat-counter').textContent = 'Overview';
+  }
+
+  var playBtn = document.getElementById('btn-play');
+  function syncPlayBtn() {
+    playBtn.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+  }
+  function stopAuto() {
+    playing = false;
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    syncPlayBtn();
+  }
+  function stepAuto() {
+    if (!playing) return;
+    playTimer = setTimeout(function () {
+      if (!playing) return;
+      if (curBeat + 1 < BEATS.length) {
+        renderBeat(curBeat + 1, true);
+        stepAuto();
+      } else {
+        renderBeat(0, true);
+        stepAuto();
+      }
+    }, 2600);
+  }
+  function startAuto(fromIdx) {
+    stopAuto();
+    playing = true;
+    syncPlayBtn();
+    renderBeat(typeof fromIdx === 'number' ? fromIdx : curBeat, true);
+    stepAuto();
+  }
+
+  playBtn.addEventListener('click', function () {
+    if (playing) stopAuto();
+    else startAuto((curBeat + 1 >= BEATS.length) ? 0 : curBeat);
+  });
+  document.getElementById('btn-prev').addEventListener('click', function () {
+    stopAuto();
+    renderBeat((curBeat - 1 + BEATS.length) % BEATS.length, true);
+  });
+  document.getElementById('btn-next').addEventListener('click', function () {
+    stopAuto();
+    renderBeat((curBeat + 1) % BEATS.length, true);
+  });
+  document.getElementById('btn-all').addEventListener('click', showFull);
+
+  /* Inspector popover */
+  var ins = document.getElementById('inspector');
+  document.querySelectorAll('[data-inspect]').forEach(function (el) {
+    el.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var key = el.getAttribute('data-inspect');
+      var item = INSPECT[key];
+      if (!item) return;
+      document.getElementById('ins-title').textContent = item.title;
+      document.getElementById('ins-pre').textContent = item.code;
+      ins.hidden = false;
+    });
+  });
+  document.getElementById('ins-close').addEventListener('click', function () { ins.hidden = true; });
+  document.addEventListener('click', function (ev) {
+    if (!ins.hidden && !ins.contains(ev.target)) ins.hidden = true;
+  });
+
+  /* Embed & theme sync */
+  if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+
+  window.addEventListener('message', function (e) {
+    if (!e.data) return;
+    if (e.data.theme === 'dark' || e.data.theme === 'light') {
+      document.documentElement.setAttribute('data-theme', e.data.theme);
+    }
+    if (e.data.pause) stopAuto();
+    if (e.data.play && !reduce) startAuto(curBeat);
+    if (typeof e.data.jumpGroup === 'number') {
+      var groupMap = [0, 3, 4, 5, 6];
+      stopAuto();
+      renderBeat(groupMap[e.data.jumpGroup] || 0, true);
+    }
+  });
+
+  function postHeight() {
+    if (window.parent === window || !document.body.classList.contains('embed')) return;
+    var appEl = document.querySelector('.app');
+    if (!appEl) return;
+    try { window.parent.postMessage({ methodHeight: Math.ceil(appEl.getBoundingClientRect().height) }, '*'); } catch (e) {}
+  }
+
+  window.addEventListener('resize', function () {
+    buildWires();
+    applyDomState(BEATS[curBeat], false);
+    postHeight();
+  });
+
+  window.addEventListener('load', function () {
+    buildWires();
+    renderBeat(0, false);
+    postHeight();
+    setTimeout(function () { buildWires(); postHeight(); }, 180);
+    if (!reduce) startAuto(0);
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ methodReady: true }, '*'); } catch (e) {}
+    }
+  });
+})();
+</script>
+</body>
+</html>

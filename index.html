@@ -1,128 +1,1019 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents</title>
-  <style>
-    :root {
-      --text: #1f2937;
-      --muted: #4b5563;
-      --border: #e5e7eb;
-      --accent: #1d4ed8;
-      --bg-subtle: #f8fafc;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.65;
-      background: #ffffff;
-    }
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 64px 24px 80px;
-    }
-    h1 {
-      font-size: 2.15rem;
-      line-height: 1.25;
-      text-align: center;
-      margin: 0 0 24px;
-      letter-spacing: -0.02em;
-    }
-    .authors {
-      text-align: center;
-      font-size: 1.05rem;
-      margin-bottom: 14px;
-    }
-    .affiliations {
-      text-align: center;
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
-    .links {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 44px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: 999px;
-      background: #111827;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      transition: opacity 0.15s ease;
-    }
-    .btn:hover { opacity: 0.88; }
-    .card {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 32px;
-    }
-    h2 {
-      font-size: 1.3rem;
-      margin: 0 0 14px;
-      text-align: center;
-    }
-    p { margin: 0; text-align: justify; }
-    sup { font-size: 0.72em; }
-    footer {
-      margin-top: 48px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-  </style>
+  <meta name="description" content="Self-Context: a plug-and-play inference-time gateway combining an editable working graph with reversible whole-turn history folding for long-horizon LLM agents.">
+  <link rel="canonical" href="https://self-context.github.io/">
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+
+  <meta property="og:site_name" content="Self-Context">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents">
+  <meta property="og:description" content="Let a tool-using LLM decide what to remember, what to fold, and what to restore. +5.7 pp macro-average gain and 23.7% fewer turns on Qwen3.8-27B.">
+  <meta property="og:url" content="https://self-context.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents">
+  <meta name="twitter:description" content="Plug-and-play working graph and reversible whole-turn history folding between an LLM and its native harness.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/main.css">
+  <script src="static/js/tooltips.js"></script>
+
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme') ||
+              (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "name": "Self-Context",
+    "headline": "Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents",
+    "url": "https://self-context.github.io/",
+    "codeRepository": "https://github.com/XMUDeepLIT/Self-Context",
+    "author": [
+      {"@type":"Person","name":"Ziheng Wang"},
+      {"@type":"Person","name":"Chengyi Yang"},
+      {"@type":"Person","name":"Renxu Bao"},
+      {"@type":"Person","name":"Zhishang Xiang"},
+      {"@type":"Person","name":"Chengsong Huang"},
+      {"@type":"Person","name":"Wenhao Li"},
+      {"@type":"Person","name":"Junnan Zhu"},
+      {"@type":"Person","name":"Delai Qiu"},
+      {"@type":"Person","name":"Yining Wang"},
+      {"@type":"Person","name":"Shengping Liu"},
+      {"@type":"Person","name":"Jinsong Su"}
+    ]
+  }
+  </script>
 </head>
 <body>
-  <main class="container">
-    <h1>Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents</h1>
-    <div class="authors">
-      Ziheng Wang<sup>1,2,*</sup>,
-      Chengyi Yang<sup>1,2,&dagger;,*</sup>,
-      Renxu Bao<sup>1,2,*</sup>,
-      Zhishang Xiang<sup>1,2</sup>,
-      Chengsong Huang<sup>4</sup>,<br/>
-      Wenhao Li<sup>5</sup>,
-      Junnan Zhu<sup>6</sup>,
-      Delai Qiu<sup>3</sup>,
-      Yining Wang<sup>3</sup>,
-      Shengping Liu<sup>3</sup>,
-      Jinsong Su<sup>1,2,&ddagger;</sup>
-    </div>
-    <div class="affiliations">
-      <sup>1</sup>Xiamen University &nbsp;&bull;&nbsp;
-      <sup>2</sup>Key Lab of Digital Protection and Intelligent Processing of Intangible Cultural Heritage of Fujian-Taiwan (XMU), Ministry of Culture and Tourism<br/>
-      <sup>3</sup>Unisound &nbsp;&bull;&nbsp;
-      <sup>4</sup>Washington University in St. Louis &nbsp;&bull;&nbsp;
-      <sup>5</sup>Nanyang Technological University &nbsp;&bull;&nbsp;
-      <sup>6</sup>Institute of Automation, Chinese Academy of Sciences
-    </div>
-    <div class="links">
-      <a class="btn" href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener noreferrer">
-        GitHub Code
-      </a>
-    </div>
-    <section class="card">
-      <h2>Abstract</h2>
-      <p>
-        Effective context management is essential for long-horizon agents because context is a finite resource, and context windows of any size remain subject to context pollution and information relevance concerns. However, existing approaches assume that keeping critical findings in the interaction history is sufficient for later decisions and struggle with accumulating context noise and irreversible context compaction. To address these challenges, we propose <strong>Self-Context</strong>, a graph-based plug-and-play framework between the LLM and its native harness. It allows the LLM to take over context management through two components: graph management for structured exploration and history management for preserving critical interaction details. Graph management records exploration attempts and their findings in an editable working graph. History management uses <code>fold</code> and <code>unfold</code> to replace interaction history with summary notes and restore the original history when needed. Extensive experiments on three challenging agent tasks show that Self-Context improves both task performance and interaction efficiency by keeping critical findings available for later decisions and maintaining exploration coherence.
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="ic-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M8 5.14v14l11-7-11-7z"/></symbol>
+  <symbol id="ic-cite" viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></symbol>
+</svg>
+
+<header class="hud">
+  <div class="hud-in">
+    <a class="wordmark" href="#top">
+      <img class="mark" src="static/images/favicon.svg" alt="" width="26" height="26">
+      Self-Context
+    </a>
+    <nav>
+      <a href="#overview" class="hide-s">Overview</a>
+      <a href="#method" class="hide-s">Method</a>
+      <a href="#case-study" class="hide-s">Case Study</a>
+      <a href="#results" class="hide-s">Domains</a>
+      <a href="#ablations" class="hide-s">Ablations</a>
+      <a href="#quickstart" class="hide-s">Gateway</a>
+      <a href="https://github.com/XMUDeepLIT/Self-Context" class="navbtn" target="_blank" rel="noopener">Code &#8599;</a>
+      <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle colour theme">Dark</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-in">
+      <h1 class="papertitle focusin" style="--d:.04s">
+        <span class="grad">Self-Context</span>: Graph-Based Context Self-Management for Long-Horizon Agents
+      </h1>
+
+      <p class="authors rise" style="--d:.18s">
+        <b>Ziheng&nbsp;Wang<sup>1,2*</sup></b>, <b>Chengyi&nbsp;Yang<sup>1,2&dagger;*</sup></b>,
+        <b>Renxu&nbsp;Bao<sup>1,2*</sup></b>, <b>Zhishang&nbsp;Xiang<sup>1,2</sup></b>,
+        <b>Chengsong&nbsp;Huang<sup>4</sup></b>, <b>Wenhao&nbsp;Li<sup>5</sup></b>,
+        <b>Junnan&nbsp;Zhu<sup>6</sup></b>, <b>Delai&nbsp;Qiu<sup>3</sup></b>,
+        <b>Yining&nbsp;Wang<sup>3</sup></b>, <b>Shengping&nbsp;Liu<sup>3</sup></b>,
+        <b>Jinsong&nbsp;Su<sup>1,2&ddagger;</sup></b>
       </p>
-    </section>
-    <footer>
-      * Equal Contributions &nbsp;&middot;&nbsp; &dagger; Project Leader &nbsp;&middot;&nbsp; &ddagger; Corresponding Author
-    </footer>
-  </main>
+
+      <p class="affils rise" style="--d:.26s">
+        <sup>1</sup>Xiamen University &nbsp;&middot;&nbsp;
+        <sup>2</sup>Key Lab of Digital Protection and Intelligent Processing of Intangible Cultural Heritage of Fujian-Taiwan (XMU), Ministry of Culture and Tourism<br>
+        <sup>3</sup>Unisound &nbsp;&middot;&nbsp;
+        <sup>4</sup>Washington University in St.&nbsp;Louis &nbsp;&middot;&nbsp;
+        <sup>5</sup>Nanyang Technological University &nbsp;&middot;&nbsp;
+        <sup>6</sup>Institute of Automation, Chinese Academy of Sciences
+      </p>
+
+      <p class="fnotes rise" style="--d:.32s">
+        <sup>*</sup>Equal contributions &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Project leader &nbsp;&middot;&nbsp; <sup>&ddagger;</sup>Corresponding author
+      </p>
+
+      <p class="tagline rise" style="--d:.42s">
+        Long-horizon agents drown in noise and lose state. <span class="grad">Let the model curate its own context.</span>
+      </p>
+
+      <div class="cta rise" style="--d:.52s">
+        <a class="btn-hero code" href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener">
+          <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-github"></use></svg>
+          GitHub Code
+        </a>
+        <a class="btn-hero method" href="#method">
+          <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-play"></use></svg>
+          Animated Method
+        </a>
+        <a class="btn-hero" href="#citation">
+          <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-cite"></use></svg>
+          BibTeX
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 1: OVERVIEW (DONUT + INTERACTIVE 9-METHOD BENCHMARK BARS) -->
+  <section class="stage" id="overview">
+    <div class="stage-in">
+      <div class="section">
+        <div class="fighead reveal">
+          <div>
+            <div class="vtitle">Overview &middot; 1,019 Tasks Across Search, Code, and Working</div>
+            <h2 style="font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em">
+              Revise structured findings in a graph, fold noisy turns, and restore raw details on demand
+            </h2>
+          </div>
+          <div class="seg-bar">
+            <div class="seg-group" role="group" aria-label="Select model backbone">
+              <button class="seg-btn" type="button" data-model="qwen38" aria-pressed="true">Qwen3.8-27B</button>
+              <button class="seg-btn" type="button" data-model="qwen36" aria-pressed="false">Qwen3.6-27B</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Select benchmark metric">
+              <button class="seg-btn" type="button" data-bench="macro" aria-pressed="true">Macro Avg.</button>
+              <button class="seg-btn" type="button" data-bench="bcp" aria-pressed="false">BrowseComp+</button>
+              <button class="seg-btn" type="button" data-bench="tb21" aria-pressed="false">Terminal-Bench 2.1</button>
+              <button class="seg-btn" type="button" data-bench="qwenclaw" aria-pressed="false">QwenClawBench</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="figrow">
+          <!-- Left: Context-Management Operation Donut -->
+          <div class="vpanel rise" id="donutPanel" style="--d:.06s">
+            <div class="vtitle">Figure 4 &middot; Active State Maintenance</div>
+            <div class="vsub">Recorded context operations across 3 benchmarks (Qwen3.6-27B)</div>
+
+            <div class="donut-wrap">
+              <div class="donut" id="donut">
+                <svg viewBox="0 0 260 260" role="img" aria-label="Recorded context-management operations">
+                  <!-- Circumference 2*pi*80 = 502.655 -->
+                  <circle class="seg" r="80" cx="130" cy="130" stroke="var(--c-add)"
+                          stroke-dasharray="211.87 290.79" style="--len:213.87; --d:0.08s"
+                          transform="rotate(-90 130 130)"
+                          data-name="Add Node" data-count="107571" data-pct="42.15"></circle>
+                  <circle class="seg" r="80" cx="130" cy="130" stroke="var(--c-rem)"
+                          stroke-dasharray="186.01 316.65" style="--len:188.01; --d:0.20s"
+                          transform="rotate(61.74 130 130)"
+                          data-name="Remove Node" data-count="94441" data-pct="37.01"></circle>
+                  <circle class="seg" r="80" cx="130" cy="130" stroke="var(--c-edit)"
+                          stroke-dasharray="88.36 414.30" style="--len:90.36; --d:0.32s"
+                          transform="rotate(194.96 130 130)"
+                          data-name="Edit Node" data-count="44863" data-pct="17.58"></circle>
+                  <circle class="seg" r="80" cx="130" cy="130" stroke="var(--c-fold)"
+                          stroke-dasharray="16.41 486.25" style="--len:18.41; --d:0.44s"
+                          transform="rotate(258.25 130 130)"
+                          data-name="Fold / Link / Unfold" data-count="8333" data-pct="3.27"></circle>
+                </svg>
+                <div class="donut-core">
+                  <span class="k">Recorded Ops</span>
+                  <span class="n" id="totalNum">0</span>
+                  <span class="u">not append-only</span>
+                </div>
+              </div>
+
+              <ul class="dlegend" id="dlegend">
+                <li class="reveal" style="--i:1" data-name="Add Node">
+                  <span class="sw" style="background:var(--c-add)"></span>
+                  <span class="nm">Add Node</span>
+                  <span class="ct">107,571</span>
+                  <span class="pc">42.15%</span>
+                </li>
+                <li class="reveal" style="--i:2" data-name="Remove Node">
+                  <span class="sw" style="background:var(--c-rem)"></span>
+                  <span class="nm">Remove Node</span>
+                  <span class="ct">94,441</span>
+                  <span class="pc">37.01%</span>
+                </li>
+                <li class="reveal" style="--i:3" data-name="Edit Node">
+                  <span class="sw" style="background:var(--c-edit)"></span>
+                  <span class="nm">Edit In-Place</span>
+                  <span class="ct">44,863</span>
+                  <span class="pc">17.58%</span>
+                </li>
+                <li class="reveal" style="--i:4" data-name="Fold / Link / Unfold">
+                  <span class="sw" style="background:var(--c-fold)"></span>
+                  <span class="nm">Fold / Link / Unfold</span>
+                  <span class="ct">8,333</span>
+                  <span class="pc">3.27%</span>
+                </li>
+              </ul>
+
+              <div class="kpi-strip">
+                <div class="kpi-box"><b>0.88&times;</b><span>Remove-to-Add pruning ratio</span></div>
+                <div class="kpi-box"><b>3.6</b><span>Mean Subgoals per Goal</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive 9-Method Bar Chart with Jump Arc -->
+          <div class="vpanel rise" id="barPanel" style="--d:.14s">
+            <div class="vtitle" id="barKicker">Table 1 &middot; Qwen3.8-27B &middot; Macro Average</div>
+            <div class="vsub" id="barSub">Performance (%) across 9 context-management and execution methods (3-run mean)</div>
+
+            <div class="barchart">
+              <div class="bhead" id="bhead"></div>
+              <div class="plot" id="plot">
+                <div class="gridline" style="bottom:0%"><span>0</span></div>
+                <div class="gridline" style="bottom:27.78%"><span>25</span></div>
+                <div class="gridline" style="bottom:55.56%"><span>50</span></div>
+                <div class="gridline" style="bottom:83.33%"><span>75</span></div>
+                <div class="gridline" style="bottom:100%"><span>90</span></div>
+                <svg class="arcs" id="arcs" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            <div class="blegend reveal" style="--i:1">
+              <span><i style="background:var(--c-ours)"></i>Self-Context (Ours)</span>
+              <span><i style="background:var(--c-van)"></i>Vanilla Harness</span>
+              <span><i style="background:var(--c-base)"></i>Competing Baselines</span>
+              <span><i class="dash"></i>Gain over Vanilla Harness</span>
+            </div>
+            <p class="baxis reveal" style="--i:2" id="barAxisLbl">Macro-Average Score (%) across BrowseComp-Plus, Terminal-Bench 2.1, and QwenClawBench</p>
+          </div>
+        </div>
+
+        <p class="figcap reveal">
+          <b>Table 1 Overview.</b> Most context-management baselines fall below Vanilla Harness in macro-average score.
+          <b>Self-Context</b> achieves the highest macro-average on both backbones &mdash; rising from <b>47.8% &rarr; 51.4%</b> (+3.6 pp, &minus;12.8% turns) on Qwen3.6-27B
+          and <b>64.1% &rarr; 69.8%</b> (+5.7 pp, &minus;23.7% turns) on Qwen3.8-27B &mdash; without retraining the model or modifying native task tools.
+        </p>
+
+        <button class="tablebtn reveal" style="--i:1" id="tableBtn" type="button" aria-expanded="false" aria-controls="tables">View complete 18-row paper table</button>
+
+        <div class="datatable" id="tables" hidden>
+          <table>
+            <caption>Table 1 &mdash; Three-run mean &plusmn; standard deviation (%) and mean interaction turns across both backbones</caption>
+            <thead>
+              <tr>
+                <th>Backbone</th>
+                <th>Method</th>
+                <th class="n">BrowseComp+</th>
+                <th class="n">Turns</th>
+                <th class="n">Terminal-Bench 2.1</th>
+                <th class="n">Turns</th>
+                <th class="n">QwenClawBench</th>
+                <th class="n">Turns</th>
+                <th class="n">Macro Score</th>
+                <th class="n">Macro Turns</th>
+              </tr>
+            </thead>
+            <tbody id="fullTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: ANIMATED METHOD PIPELINE -->
+  <section class="stage alt" id="method">
+    <div class="stage-in">
+      <div class="section" style="padding-bottom:36px">
+        <div class="fighead reveal">
+          <div>
+            <h2 class="figname">Self-Context Architecture</h2>
+            <p class="fignote">Interactive Figure 2 &mdash; watch history folding, selective unfolding, and working-graph edits animate turn by turn. Click any node or chip to inspect its XML protocol.</p>
+          </div>
+        </div>
+
+        <div class="vpanel pipe-embed rise" id="methodPanel" style="--d:.06s">
+          <div class="pipe-skel" id="methodSkel" aria-hidden="true">
+            <div class="sk-sheet"><div class="sk-fig"></div></div>
+            <div class="sk-rail"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="sk-msg">Loading animated Figure 2 pipeline&hellip;</div>
+          </div>
+          <iframe id="methodFrame" loading="eager" src="method.html?embed=1"
+                  title="Self-Context Figure 2 animated architecture walkthrough"></iframe>
+          <div class="pipe-foot">
+            <span class="pipe-follow" id="methodFollow"><span class="fl">Jump to</span></span>
+            <a href="method.html" target="_blank" rel="noopener">Open full screen &#8599;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: INTERACTIVE CASE STUDY WALKTHROUGH -->
+  <section class="stage" id="case-study">
+    <div class="stage-in">
+      <div class="section" style="padding-bottom:36px">
+        <div class="fighead reveal">
+          <div>
+            <h2 class="figname">Trajectory Case Studies</h2>
+            <p class="fignote">Figures 5 &amp; 6 &mdash; step through reversible document folding (#88) and how a structured working graph prevents context overflow and summary drift (#764).</p>
+          </div>
+        </div>
+
+        <div class="vpanel pipe-embed rise" id="casePanel" style="--d:.06s">
+          <div class="pipe-skel" id="caseSkel" aria-hidden="true">
+            <div class="sk-sheet"><div class="sk-fig"></div></div>
+            <div class="sk-rail"><i></i><i></i><i></i><i></i></div>
+            <div class="sk-msg">Loading trajectory walkthrough&hellip;</div>
+          </div>
+          <iframe id="caseFrame" loading="lazy" src="case-study.html?embed=1"
+                  title="Self-Context BrowseComp-Plus case study replay" style="height:clamp(540px,68vh,680px)"></iframe>
+          <div class="pipe-foot">
+            <span class="pipe-follow" id="caseFollow"><span class="fl">Episode</span></span>
+            <a href="case-study.html" target="_blank" rel="noopener">Open full screen &#8599;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: CROSS-DOMAIN EFFICIENCY -->
+  <section class="stage alt" id="results">
+    <div class="stage-in">
+      <div class="page-in">
+        <div class="page-head reveal">
+          <span class="eyebrow">RQ1 &amp; Cumulative Efficiency &middot; Qwen3.8-27B</span>
+          <h2>Higher accuracy in <b>fewer turns</b> across search, code, and workspace tasks.</h2>
+          <p>Self-Context improves over Vanilla Harness on all six model&ndash;benchmark pairs and reaches Vanilla Harness's final end-of-episode performance in a fraction of the interaction budget.</p>
+        </div>
+
+        <div class="domain-grid" id="domainPanel">
+          <div class="vpanel dom-card rise" style="--d:.05s">
+            <div class="dom-top"><span class="dom-tag">Search</span><span class="dom-tasks">830 Tasks</span></div>
+            <div class="dom-name">BrowseComp-Plus</div>
+            <div class="dom-harness">Native Harness: ReAct + BM25 Corpus</div>
+            <div class="dom-metrics">
+              <div class="dm-box">
+                <div class="dm-lbl">Answer Accuracy</div>
+                <div class="dm-val">57.3%</div>
+                <div class="dm-delta">+4.2 pp vs Vanilla (53.1%)</div>
+              </div>
+              <div class="dm-box">
+                <div class="dm-lbl">Mean Turns</div>
+                <div class="dm-val">15.4</div>
+                <div class="dm-delta neutral">14.5 on Vanilla (broader search)</div>
+              </div>
+            </div>
+            <div class="turn-race">
+              <div class="tr-lbl"><span>Turns to match Vanilla final score</span><b>19 vs 27 turns (&minus;30%)</b></div>
+              <div class="tr-track"><div class="tr-fill" style="--w:70.4%"></div></div>
+            </div>
+          </div>
+
+          <div class="vpanel dom-card rise" style="--d:.12s">
+            <div class="dom-top"><span class="dom-tag">Code</span><span class="dom-tasks">89 Tasks</span></div>
+            <div class="dom-name">Terminal-Bench 2.1</div>
+            <div class="dom-harness">Native Harness: mini-SWE-agent (Docker / Harbor)</div>
+            <div class="dom-metrics">
+              <div class="dm-box">
+                <div class="dm-lbl">Task Success</div>
+                <div class="dm-val">82.0%</div>
+                <div class="dm-delta">+7.8 pp vs Vanilla (74.2%)</div>
+              </div>
+              <div class="dm-box">
+                <div class="dm-lbl">Mean Turns</div>
+                <div class="dm-val">33.6</div>
+                <div class="dm-delta">&minus;31.8% vs Vanilla (49.3)</div>
+              </div>
+            </div>
+            <div class="turn-race">
+              <div class="tr-lbl"><span>Turns to match Vanilla final score</span><b>61 vs 100 turns (&minus;39%)</b></div>
+              <div class="tr-track"><div class="tr-fill" style="--w:61%"></div></div>
+            </div>
+          </div>
+
+          <div class="vpanel dom-card rise" style="--d:.19s">
+            <div class="dom-top"><span class="dom-tag">Working</span><span class="dom-tasks">100 Tasks</span></div>
+            <div class="dom-name">QwenClawBench v1.1</div>
+            <div class="dom-harness">Native Harness: OpenClaw Workspace Agent</div>
+            <div class="dom-metrics">
+              <div class="dm-box">
+                <div class="dm-lbl">Mean Task Score</div>
+                <div class="dm-val">70.2%</div>
+                <div class="dm-delta">+5.2 pp vs Vanilla (65.0%)</div>
+              </div>
+              <div class="dm-box">
+                <div class="dm-lbl">Mean Turns</div>
+                <div class="dm-val">12.8</div>
+                <div class="dm-delta">&minus;25.1% vs Vanilla (17.1)</div>
+              </div>
+            </div>
+            <div class="turn-race">
+              <div class="tr-lbl"><span>Turns to match Vanilla final score</span><b>22 vs 139 turns (&minus;84%)</b></div>
+              <div class="tr-track"><div class="tr-fill" style="--w:15.8%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: ABLATIONS & AGENT BEHAVIOR -->
+  <section class="stage" id="ablations">
+    <div class="stage-in">
+      <div class="page-in">
+        <div class="page-head reveal">
+          <span class="eyebrow">RQ2 &amp; RQ3 &middot; Component Ablations &amp; Behavioral Shift</span>
+          <h2>Graph structure and history folding are <b>jointly necessary</b>.</h2>
+          <p>Removing history folding leaves verbose tool noise in terminal tasks (&minus;13.1 pp on Terminal-Bench 2.1); removing the working graph severs exploration coherence (&minus;8.8 pp on BrowseComp-Plus).</p>
+        </div>
+
+        <div class="split-2" id="ablPanel">
+          <div class="vpanel rise" style="--d:.06s">
+            <div class="vtitle">Table 2 &middot; Component Ablation Study (Qwen3.8-27B)</div>
+            <div class="vsub">Macro-average score (%) and per-benchmark breakdown</div>
+            <div class="abl-rows">
+              <div class="abl-row ours" data-tip="Full Self-Context|BrowseComp+: 57.3% · Terminal-Bench 2.1: 82.0% · QwenClawBench: 70.2% · Macro Turns: 20.6">
+                <div class="abl-meta"><span class="nm">Self-Context (Full: T + G)</span><span class="sc">69.8% <small>20.6 turns</small></span></div>
+                <div class="abl-track"><div class="abl-fill" style="--w:85.1%;--d:.05s"></div></div>
+                <div class="abl-sub"><span>BCP: 57.3%</span><span>TB 2.1: 82.0%</span><span>QwenClaw: 70.2%</span></div>
+              </div>
+              <div class="abl-row" data-tip="w/o History Management T (Graph-Only)|BrowseComp+: 56.7% (-0.6) · Terminal-Bench 2.1: 68.9% (-13.1) · QwenClawBench: 66.4% (-3.8)">
+                <div class="abl-meta"><span class="nm">w/o History Management T (Graph-only)</span><span class="sc">64.0% <small>&minus;5.8 pp</small></span></div>
+                <div class="abl-track"><div class="abl-fill" style="--w:78.0%;--d:.14s"></div></div>
+                <div class="abl-sub"><span>BCP: 56.7%</span><span>TB 2.1: 68.9% (&minus;13.1)</span><span>QwenClaw: 66.4%</span></div>
+              </div>
+              <div class="abl-row" data-tip="w/o Graph Management G (Fold-Only)|BrowseComp+: 48.5% (-8.8) · Terminal-Bench 2.1: 68.9% (-13.1) · QwenClawBench: 66.3% (-3.9)">
+                <div class="abl-meta"><span class="nm">w/o Graph Management G (Fold-only)</span><span class="sc">61.2% <small>&minus;8.6 pp</small></span></div>
+                <div class="abl-track"><div class="abl-fill" style="--w:74.6%;--d:.22s"></div></div>
+                <div class="abl-sub"><span>BCP: 48.5% (&minus;8.8)</span><span>TB 2.1: 68.9% (&minus;13.1)</span><span>QwenClaw: 66.3%</span></div>
+              </div>
+              <div class="abl-row" data-tip="w/o T and G (Flat XML)|Removes both components while keeping XML <commit> formatting · Macro Avg: 57.6%">
+                <div class="abl-meta"><span class="nm">w/o T and G (XML format only)</span><span class="sc">57.6% <small>&minus;12.2 pp</small></span></div>
+                <div class="abl-track"><div class="abl-fill" style="--w:70.2%;--d:.30s"></div></div>
+                <div class="abl-sub"><span>BCP: 41.0%</span><span>TB 2.1: 76.4%</span><span>QwenClaw: 55.5%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vpanel rise" style="--d:.14s">
+            <div class="vtitle">Figures 3 &amp; 4 &middot; Hypothesis-Driven Exploration</div>
+            <div class="vsub">Working-graph node composition &amp; native action shift vs Vanilla Harness (Qwen3.6-27B)</div>
+
+            <div class="node-comp">
+              <div class="stacked-bar">
+                <i style="flex:41.5;background:var(--c-add);--d:.08s" data-tip="Goal + Subgoal Nodes (41.5%)|3,081 Goal + 11,112 Subgoal nodes · 3.6 Subgoals per Goal"></i>
+                <i style="flex:32.6;background:var(--c-rem);--d:.18s" data-tip="Finding Nodes (32.6%)|11,167 structured Finding nodes (~2.0 Findings per Hypothesis)"></i>
+                <i style="flex:16.1;background:var(--c-edit);--d:.28s" data-tip="Hypothesis Nodes (16.1%)|5,505 Hypothesis nodes tested against gathered evidence"></i>
+                <i style="flex:9.8;background:var(--c-fold);--d:.38s" data-tip="Plan, Answer & Other (9.8%)|1,562 Plan + 1,475 Answer + 338 Other nodes"></i>
+              </div>
+              <div class="abl-sub">
+                <span><b style="color:var(--c-add)">&#9632;</b> Goal/Subgoal 41.5%</span>
+                <span><b style="color:var(--c-rem)">&#9632;</b> Finding 32.6%</span>
+                <span><b style="color:var(--c-edit)">&#9632;</b> Hypothesis 16.1%</span>
+                <span><b style="color:var(--c-fold)">&#9632;</b> Plan/Ans 9.8%</span>
+              </div>
+            </div>
+
+            <div class="shift-list">
+              <div class="shift-item">
+                <span class="sn">Search &middot; Probe</span>
+                <div class="div-track"><span class="div-zero"></span><div class="div-bar pos" style="--w:19.5%"></div></div>
+                <span class="sv pos">+11.8%</span>
+              </div>
+              <div class="shift-item">
+                <span class="sn">Search &middot; Read</span>
+                <div class="div-track"><span class="div-zero"></span><div class="div-bar neg" style="--w:16%"></div></div>
+                <span class="sv neg">&minus;9.6%</span>
+              </div>
+              <div class="shift-item">
+                <span class="sn">Code &middot; Execute</span>
+                <div class="div-track"><span class="div-zero"></span><div class="div-bar neg" style="--w:28%"></div></div>
+                <span class="sv neg">&minus;17.2%</span>
+              </div>
+              <div class="shift-item">
+                <span class="sn">Working &middot; Execute</span>
+                <div class="div-track"><span class="div-zero"></span><div class="div-bar neg" style="--w:46%"></div></div>
+                <span class="sv neg">&minus;30.4%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLUG-AND-PLAY GATEWAY QUICK START -->
+  <section class="section" id="quickstart" style="padding-top:44px">
+    <div class="fighead reveal">
+      <div>
+        <div class="vtitle">Plug-and-Play Gateway</div>
+        <h2 style="font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.02em">Keep your agent and tools &mdash; point your SDK base URL to Self-Context</h2>
+      </div>
+    </div>
+
+    <div class="quickstart-grid">
+      <div class="codecard rise" style="--d:.05s">
+        <div class="codecard-hd"><span>1. Offline Demo (No GPU / API Key Required)</span><span>Python 3.12 + uv</span></div>
+        <pre><code>git clone https://github.com/XMUDeepLIT/Self-Context.git
+cd Self-Context
+uv sync --locked
+uv run --no-sync python quick_start.py</code></pre>
+      </div>
+      <div class="codecard rise" style="--d:.12s">
+        <div class="codecard-hd"><span>2. Drop-In Gateway for OpenAI / Anthropic Harnesses</span><span>Port 8700</span></div>
+        <pre><code>uv run --no-sync self-context-gateway \
+  --upstream http://127.0.0.1:8000/v1 --model Qwen3.8-27B \
+  --provider openai --tokenizer /path/to/Qwen3.8-27B-FP8 \
+  --port 8700 --log-dir outputs/gateway-openai</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITATION -->
+  <section class="section citation" id="citation">
+    <div class="citation-head">
+      <h2>Citation</h2>
+      <a href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener">View repository on GitHub <span>&#8599;</span></a>
+    </div>
+    <div class="citation-card" id="citationCard">
+      <div class="citation-toolbar">
+        <span class="citation-format">BibTeX</span>
+        <button class="citation-copy" id="citationCopy" type="button" aria-label="Copy BibTeX citation">
+          <span class="copy-idle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            Copy
+          </span>
+          <span class="copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            Copied
+          </span>
+        </button>
+      </div>
+      <pre class="citation-code" tabindex="0"><code id="citationText">@article{wang2026selfcontext,
+  title   = {Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents},
+  author  = {Wang, Ziheng and Yang, Chengyi and Bao, Renxu and Xiang, Zhishang and
+             Huang, Chengsong and Li, Wenhao and Zhu, Junnan and Qiu, Delai and
+             Wang, Yining and Liu, Shengping and Su, Jinsong},
+  year    = {2026},
+  url     = {https://self-context.github.io/}
+}</code></pre>
+      <p class="citation-status" id="citationStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-in">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="wordmark" href="#top">
+          <img class="mark" src="static/images/favicon.svg" alt="" width="26" height="26">
+          Self-Context
+        </a>
+        <p class="foot-blurb">
+          Graph-based context self-management between tool-using language models and their native harnesses &mdash; keeping critical findings structured and interaction history recoverable.
+        </p>
+        <div class="orgrow">
+          <a class="org icon-only" href="https://en.xmu.edu.cn/" target="_blank" rel="noopener"
+             aria-label="Xiamen University" data-org="Xiamen University" data-sub="厦门大学">
+            <img src="static/images/orgs/xmu.svg" alt="" width="34" height="34" loading="lazy">
+          </a>
+          <a class="org icon-only" href="https://xmudeeplit.github.io/" target="_blank" rel="noopener"
+             aria-label="XMU-DeepLIT" data-org="XMU-DeepLIT" data-sub="厦门大学语言智能技术课题组">
+            <img src="static/images/orgs/deeplit.png" alt="" width="34" height="34" loading="lazy">
+          </a>
+          <a class="org icon-only" href="https://www.unisound.com" target="_blank" rel="noopener"
+             aria-label="Unisound" data-org="Unisound" data-sub="云知声">
+            <img src="static/images/orgs/unisound.svg" alt="" width="34" height="34" loading="lazy">
+          </a>
+          <a class="org" href="https://washu.edu/" target="_blank" rel="noopener"
+             data-org="Washington University in St. Louis" data-sub="聖路易斯華盛頓大學">WashU</a>
+          <a class="org" href="https://www.ntu.edu.sg/" target="_blank" rel="noopener"
+             data-org="Nanyang Technological University" data-sub="南洋理工大学">NTU</a>
+          <a class="org" href="http://english.ia.cas.cn/" target="_blank" rel="noopener"
+             data-org="CASIA" data-sub="中国科学院自动化研究所">CASIA</a>
+        </div>
+      </div>
+
+      <nav class="foot-cols">
+        <div class="foot-col">
+          <span class="foot-h">Project</span>
+          <a href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener">GitHub Repository</a>
+          <a href="method.html" target="_blank" rel="noopener">Animated Figure 2</a>
+          <a href="case-study.html" target="_blank" rel="noopener">Trajectory Replay</a>
+        </div>
+        <div class="foot-col">
+          <span class="foot-h">Sections</span>
+          <a href="#overview">Benchmark Overview</a>
+          <a href="#method">Method Pipeline</a>
+          <a href="#results">Cross-Domain Gains</a>
+          <a href="#ablations">Ablations &amp; Behavior</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="foot-btm">
+      <span>&copy; 2026 Self-Context Contributors &middot; Code licensed under Apache-2.0</span>
+    </div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" aria-hidden="true">
+  <button class="tip-close" type="button" aria-label="Close details">&times;</button>
+  <div class="tip-content" id="tip-content" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
+  var Y_MAX = 90, TOTAL_OPS = 255208;
+
+  /* Exact paper Table 1 data from docs/paper/results.json */
+  var DATA = {
+    qwen38: {
+      label: 'Qwen3.8-27B',
+      rows: [
+        { id: 'sla', name: 'SLA', bcp: [40.7, 0.6, 21.7], tb21: [21.7, 3.6, 90.2], qwenclaw: [24.0, 0.7, 58.7], macro: [28.8, 0, 56.9] },
+        { id: 'mem1', name: 'Mem1', bcp: [36.6, 0.4, 13.5], tb21: [22.5, 1.1, 83.8], qwenclaw: [33.0, 1.2, 55.7], macro: [30.7, 0, 51.0] },
+        { id: 'spell', name: 'Spell', bcp: [38.7, 0.4, 19.8], tb21: [49.1, 4.7, 12.6], qwenclaw: [46.8, 1.3, 8.8], macro: [44.9, 0, 13.7] },
+        { id: 'self-compact', name: 'Self-Compact', bcp: [42.9, 0.7, 11.9], tb21: [56.9, 2.8, 52.4], qwenclaw: [61.9, 0.8, 20.4], macro: [53.9, 0, 28.2] },
+        { id: 'clm', name: 'CLM', bcp: [43.6, 0.2, 18.9], tb21: [65.2, 1.1, 46.8], qwenclaw: [64.3, 3.6, 26.2], macro: [57.7, 0, 30.6] },
+        { id: 'folding', name: 'Context-Fold', bcp: [55.3, 0.9, 22.2], tb21: [61.4, 0.6, 50.6], qwenclaw: [61.7, 0.2, 20.3], macro: [59.5, 0, 31.0] },
+        { id: 'acm', name: 'ACM', bcp: [53.0, 1.2, 15.0], tb21: [65.9, 3.9, 48.1], qwenclaw: [69.7, 1.6, 23.4], macro: [62.9, 0, 28.8] },
+        { id: 'vanilla', name: 'Vanilla', role: 'van', bcp: [53.1, 1.8, 14.5], tb21: [74.2, 1.1, 49.3], qwenclaw: [65.0, 1.1, 17.1], macro: [64.1, 0, 27.0] },
+        { id: 'ours', name: 'Self-Context', role: 'ours', bcp: [57.3, 0.3, 15.4], tb21: [82.0, 1.9, 33.6], qwenclaw: [70.2, 1.4, 12.8], macro: [69.8, 0, 20.6] }
+      ]
+    },
+    qwen36: {
+      label: 'Qwen3.6-27B',
+      rows: [
+        { id: 'mem1', name: 'Mem1', bcp: [28.7, 0.7, 24.0], tb21: [21.3, 1.9, 78.6], qwenclaw: [31.7, 1.5, 38.2], macro: [27.2, 0, 46.9] },
+        { id: 'spell', name: 'Spell', bcp: [23.8, 1.4, 20.9], tb21: [30.0, 2.8, 13.5], qwenclaw: [33.1, 1.7, 8.2], macro: [29.0, 0, 14.2] },
+        { id: 'sla', name: 'SLA', bcp: [34.5, 0.2, 22.8], tb21: [33.7, 1.1, 74.5], qwenclaw: [37.9, 3.2, 49.9], macro: [35.4, 0, 49.1] },
+        { id: 'self-compact', name: 'Self-Compact', bcp: [33.3, 0.1, 15.0], tb21: [36.3, 3.6, 56.4], qwenclaw: [48.6, 1.8, 17.0], macro: [39.4, 0, 29.5] },
+        { id: 'folding', name: 'Context-Fold', bcp: [49.8, 0.7, 25.2], tb21: [40.1, 1.7, 46.5], qwenclaw: [49.3, 0.3, 10.2], macro: [46.4, 0, 27.3] },
+        { id: 'clm', name: 'CLM', bcp: [46.2, 1.4, 24.5], tb21: [42.7, 4.1, 54.3], qwenclaw: [50.2, 1.2, 30.0], macro: [46.4, 0, 36.3] },
+        { id: 'acm', name: 'ACM', bcp: [43.1, 1.3, 16.4], tb21: [45.3, 0.6, 55.4], qwenclaw: [52.5, 2.2, 24.9], macro: [47.0, 0, 32.2] },
+        { id: 'vanilla', name: 'Vanilla', role: 'van', bcp: [41.6, 0.5, 15.9], tb21: [49.4, 1.9, 49.4], qwenclaw: [52.3, 0.9, 11.7], macro: [47.8, 0, 25.7] },
+        { id: 'ours', name: 'Self-Context', role: 'ours', bcp: [47.3, 0.7, 17.5], tb21: [53.6, 3.6, 40.1], qwenclaw: [53.2, 0.6, 9.6], macro: [51.4, 0, 22.4] }
+      ]
+    }
+  };
+
+  var BENCH_NAMES = {
+    macro: 'Macro Average (%)',
+    bcp: 'BrowseComp-Plus Answer Accuracy (%)',
+    tb21: 'Terminal-Bench 2.1 Task Success (%)',
+    qwenclaw: 'QwenClawBench Mean Task Score (%)'
+  };
+
+  /* ── Theme Toggle with Circular ViewTransition ── */
+  var btn = document.getElementById('themeBtn');
+  function syncThemeBtn() {
+    btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark';
+  }
+  syncThemeBtn();
+  function setTheme(next) {
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    syncThemeBtn();
+    ['methodFrame', 'caseFrame'].forEach(function (id) {
+      var f = document.getElementById(id);
+      if (f && f.contentWindow) try { f.contentWindow.postMessage({ theme: next }, '*'); } catch (e) {}
+    });
+  }
+  var themeTr = null;
+  btn.addEventListener('click', function () {
+    if (themeTr) return;
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    if (reduce || !document.startViewTransition) { setTheme(next); return; }
+    var r = btn.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    var root = document.documentElement;
+    root.classList.add('vt-theme');
+    var tr = document.startViewTransition(function () { setTheme(next); });
+    themeTr = tr;
+    function done() { root.classList.remove('vt-theme'); themeTr = null; }
+    tr.finished.then(done, done);
+    tr.ready.then(function () {
+      root.animate(
+        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + far + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 680, easing: 'cubic-bezier(.16, 1, .3, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(function () { tr.skipTransition(); });
+  });
+
+  /* ── Hero entrance ── */
+  document.querySelectorAll('.hero .rise, .hero .focusin').forEach(function (el) {
+    requestAnimationFrame(function () { el.classList.add('in'); });
+  });
+
+  /* ── Populate Full 18-Row Accessible Data Table ── */
+  (function () {
+    var tbody = document.getElementById('fullTableBody');
+    ['qwen36', 'qwen38'].forEach(function (mKey) {
+      var m = DATA[mKey];
+      m.rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        if (r.role === 'ours') tr.className = 'ours-row';
+        tr.innerHTML =
+          '<td>' + m.label + '</td>' +
+          '<td>' + (r.role === 'ours' ? 'Self-Context (Ours)' : (r.role === 'van' ? 'Vanilla Harness' : r.name)) + '</td>' +
+          '<td class="n">' + r.bcp[0].toFixed(1) + ' &plusmn; ' + r.bcp[1].toFixed(1) + '</td>' +
+          '<td class="n">' + r.bcp[2].toFixed(1) + '</td>' +
+          '<td class="n">' + r.tb21[0].toFixed(1) + ' &plusmn; ' + r.tb21[1].toFixed(1) + '</td>' +
+          '<td class="n">' + r.tb21[2].toFixed(1) + '</td>' +
+          '<td class="n">' + r.qwenclaw[0].toFixed(1) + ' &plusmn; ' + r.qwenclaw[1].toFixed(1) + '</td>' +
+          '<td class="n">' + r.qwenclaw[2].toFixed(1) + '</td>' +
+          '<td class="n">' + r.macro[0].toFixed(1) + '</td>' +
+          '<td class="n">' + r.macro[2].toFixed(1) + '</td>';
+        tbody.appendChild(tr);
+      });
+    });
+  })();
+
+  /* ── Interactive 9-Method Bar Chart + Jump Arc ── */
+  var curModel = 'qwen38', curBench = 'macro';
+  var bhead = document.getElementById('bhead');
+  var plot = document.getElementById('plot');
+  var arcSvg = document.getElementById('arcs');
+  var barEls = [];
+
+  function buildBars() {
+    bhead.innerHTML = '';
+    Array.prototype.slice.call(plot.querySelectorAll('.bar')).forEach(function (n) { n.remove(); });
+    while (arcSvg.firstChild) arcSvg.removeChild(arcSvg.firstChild);
+    barEls = [];
+
+    var m = DATA[curModel];
+    document.getElementById('barKicker').textContent = 'Table 1 · ' + m.label + ' · ' + BENCH_NAMES[curBench];
+    document.getElementById('barAxisLbl').textContent = BENCH_NAMES[curBench] + ' with ' + m.label;
+
+    m.rows.forEach(function (r, idx) {
+      var tup = r[curBench];
+      var score = tup[0], std = tup[1], turns = tup[2];
+      var hPct = Math.min(98, (score / Y_MAX) * 100);
+
+      var hd = document.createElement('div');
+      hd.className = 'bh' + (r.role ? ' ' + r.role : '');
+      hd.innerHTML = '<span class="nm">' + r.name + '</span><span class="vr">' + turns.toFixed(1) + 't</span>';
+      bhead.appendChild(hd);
+
+      var bar = document.createElement('div');
+      bar.className = 'bar' + (r.role ? ' ' + r.role : '');
+      bar.style.setProperty('--h', hPct.toFixed(2) + '%');
+      bar.dataset.idx = String(idx);
+      bar.dataset.score = String(score);
+      bar.innerHTML = '<span class="bval">' + score.toFixed(1) + '</span><i class="bfill"></i>';
+      plot.insertBefore(bar, arcSvg);
+      barEls.push(bar);
+
+      SelfContextTooltip.bind(bar, function () {
+        var stdTxt = std > 0 ? ' &plusmn; ' + std.toFixed(1) + '%' : '%';
+        return '<span class="t">' + (r.role === 'ours' ? 'Self-Context (Ours)' : (r.role === 'van' ? 'Vanilla Harness' : r.name)) + ' &middot; ' + m.label + '</span>' +
+               'Score: <span class="v">' + score.toFixed(1) + stdTxt + '</span> &middot; Mean turns: <span class="v">' + turns.toFixed(1) + '</span>';
+      });
+    });
+
+    requestAnimationFrame(animateBars);
+  }
+
+  function animateBars() {
+    while (arcSvg.firstChild) arcSvg.removeChild(arcSvg.firstChild);
+    var pr = plot.getBoundingClientRect();
+    arcSvg.setAttribute('viewBox', '0 0 ' + Math.max(10, pr.width) + ' ' + Math.max(10, pr.height));
+
+    barEls.forEach(function (b, i) {
+      if (reduce) b.classList.add('on');
+      else setTimeout(function () { b.classList.add('on'); }, i * 55);
+    });
+
+    setTimeout(drawGainArc, reduce ? 0 : 580);
+  }
+
+  function drawGainArc() {
+    var vanBar = barEls[7], oursBar = barEls[8];
+    if (!vanBar || !oursBar) return;
+    var pr = plot.getBoundingClientRect();
+    if (pr.width < 120) return;
+    var r1 = vanBar.getBoundingClientRect(), r2 = oursBar.getBoundingClientRect();
+    var s1 = parseFloat(vanBar.dataset.score), s2 = parseFloat(oursBar.dataset.score);
+    var x1 = r1.left - pr.left + r1.width / 2, y1 = pr.height * (1 - s1 / Y_MAX);
+    var x2 = r2.left - pr.left + r2.width / 2, y2 = pr.height * (1 - s2 / Y_MAX);
+    var top = Math.min(y1, y2) - 26;
+    var c1x = x1 + (x2 - x1) * 0.18, c2x = x2 - (x2 - x1) * 0.22;
+
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('class', 'arcpath dashed');
+    path.setAttribute('d', 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' C' + c1x.toFixed(1) + ',' + top.toFixed(1) + ' ' + c2x.toFixed(1) + ',' + top.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1));
+    arcSvg.appendChild(path);
+
+    var ang = Math.atan2(y2 - top, x2 - c2x) * 180 / Math.PI;
+    var head = document.createElementNS(NS, 'polygon');
+    head.setAttribute('class', 'archead on');
+    head.setAttribute('points', '0,0 -10,-4.5 -7.5,0 -10,4.5');
+    head.setAttribute('transform', 'translate(' + x2.toFixed(1) + ',' + y2.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+    arcSvg.appendChild(head);
+
+    var diff = (s2 - s1).toFixed(1);
+    var lbl = document.createElementNS(NS, 'text');
+    lbl.setAttribute('class', 'arclabel on');
+    lbl.setAttribute('x', ((x1 + x2) / 2).toFixed(1));
+    lbl.setAttribute('y', Math.max(12, top - 6).toFixed(1));
+    lbl.textContent = (diff >= 0 ? '+' : '') + diff + ' pp';
+    arcSvg.appendChild(lbl);
+  }
+
+  document.querySelectorAll('[data-model]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      curModel = b.dataset.model;
+      document.querySelectorAll('[data-model]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      buildBars();
+    });
+  });
+  document.querySelectorAll('[data-bench]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      curBench = b.dataset.bench;
+      document.querySelectorAll('[data-bench]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      buildBars();
+    });
+  });
+  window.addEventListener('resize', function () { drawGainArc(); });
+
+  /* ── Donut Count-Up & Legend Highlight ── */
+  var countToken = 0;
+  function countUp() {
+    var el = document.getElementById('totalNum'), mine = ++countToken;
+    if (reduce) { el.textContent = TOTAL_OPS.toLocaleString(); return; }
+    var start = null, dur = 1350;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      if (mine !== countToken) return;
+      el.textContent = Math.round(e * TOTAL_OPS).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var segs = Array.prototype.slice.call(document.querySelectorAll('.seg'));
+  segs.forEach(function (s) {
+    SelfContextTooltip.bind(s, function () {
+      return '<span class="t">' + s.dataset.name + '</span>' +
+             '<span class="v">' + Number(s.dataset.count).toLocaleString() + '</span> operations &middot; <span class="v">' + s.dataset.pct + '%</span>';
+    });
+  });
+  document.querySelectorAll('#dlegend li').forEach(function (li) {
+    li.addEventListener('mouseenter', function () {
+      segs.forEach(function (s) { s.style.opacity = s.dataset.name === li.dataset.name ? '1' : '.32'; });
+    });
+    li.addEventListener('mouseleave', function () {
+      segs.forEach(function (s) { s.style.opacity = ''; });
+    });
+  });
+
+  /* ── Bind Ablation & Org Tooltips ── */
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    SelfContextTooltip.bind(el, function () {
+      var parts = el.getAttribute('data-tip').split('|');
+      return '<span class="t">' + parts[0] + '</span>' + (parts[1] || '');
+    });
+  });
+  document.querySelectorAll('.org').forEach(function (a) {
+    SelfContextTooltip.bind(a, function () {
+      return '<span class="t">' + a.dataset.org + '</span>' + a.dataset.sub;
+    });
+  });
+
+  /* ── Scroll Observers ── */
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        if (e.target.id === 'donutPanel') countUp();
+        if (e.target.id === 'barPanel' && !barEls.length) buildBars();
+      }
+    });
+  }, { threshold: 0.16 });
+  document.querySelectorAll('.rise, .reveal, #domainPanel, #ablPanel').forEach(function (el) { io.observe(el); });
+
+  /* Pause off-screen walkthroughs cleanly */
+  var frameIo = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var f = e.target.querySelector('iframe');
+      if (!f || !f.contentWindow) return;
+      if (!e.isIntersecting) {
+        try { f.contentWindow.postMessage({ pause: true }, '*'); } catch (err) {}
+      }
+    });
+  }, { threshold: 0.15 });
+  ['methodPanel', 'casePanel'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) frameIo.observe(el);
+  });
+
+  /* ── Embedded Method & Case-Study Sync ── */
+  (function () {
+    var mf = document.getElementById('methodFrame'), mSkel = document.getElementById('methodSkel');
+    var mFollow = document.getElementById('methodFollow'), mBtns = [];
+    var GROUPS = ['Turn & Parser', 'Unfold', 'Fold', 'Graph Ops', 'c_t Assembly'];
+    GROUPS.forEach(function (label, k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.setAttribute('aria-pressed', k === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        mBtns.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === k)); });
+        if (mf && mf.contentWindow) try { mf.contentWindow.postMessage({ jumpGroup: k }, '*'); } catch (e) {}
+      });
+      mFollow.appendChild(b); mBtns.push(b);
+    });
+    function hideMSkel() { if (mSkel) { mSkel.classList.add('off'); setTimeout(function () { if (mSkel) mSkel.remove(); mSkel = null; }, 400); } }
+    mf.addEventListener('load', function () {
+      try { mf.contentWindow.postMessage({ theme: document.documentElement.getAttribute('data-theme') }, '*'); } catch (e) {}
+      setTimeout(hideMSkel, 600);
+    });
+
+    var cf = document.getElementById('caseFrame'), cSkel = document.getElementById('caseSkel');
+    var cFollow = document.getElementById('caseFollow'), cBtns = [];
+    ['#88 Fold / Unfold', '#764 Graph vs Baselines'].forEach(function (label, k) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.setAttribute('aria-pressed', k === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        cBtns.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === k)); });
+        if (cf && cf.contentWindow) try { cf.contentWindow.postMessage({ selectCase: k }, '*'); } catch (e) {}
+      });
+      cFollow.appendChild(b); cBtns.push(b);
+    });
+    function hideCSkel() { if (cSkel) { cSkel.classList.add('off'); setTimeout(function () { if (cSkel) cSkel.remove(); cSkel = null; }, 400); } }
+    cf.addEventListener('load', function () {
+      try { cf.contentWindow.postMessage({ theme: document.documentElement.getAttribute('data-theme') }, '*'); } catch (e) {}
+      setTimeout(hideCSkel, 600);
+    });
+
+    window.addEventListener('message', function (e) {
+      if (!e.data) return;
+      if (e.data.methodReady) hideMSkel();
+      if (e.data.caseReady) hideCSkel();
+      if (typeof e.data.methodHeight === 'number' && e.data.methodHeight > 300) {
+        mf.style.height = e.data.methodHeight + 'px';
+      }
+      if (typeof e.data.caseHeight === 'number' && e.data.caseHeight > 260) {
+        cf.style.height = e.data.caseHeight + 'px';
+      }
+      if (typeof e.data.methodFollowed === 'number') {
+        mBtns.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === e.data.methodFollowed)); });
+      }
+      if (typeof e.data.caseFollowed === 'number') {
+        cBtns.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === e.data.caseFollowed)); });
+      }
+    });
+  })();
+
+  /* ── Data Table Toggle ── */
+  var tb = document.getElementById('tableBtn'), tables = document.getElementById('tables');
+  tb.addEventListener('click', function () {
+    var open = tables.hidden;
+    tables.hidden = !open;
+    tb.setAttribute('aria-expanded', String(open));
+    tb.textContent = open ? 'Hide complete paper table' : 'View complete 18-row paper table';
+  });
+
+  /* ── One-Click BibTeX Copy ── */
+  var cCopy = document.getElementById('citationCopy'), cCard = document.getElementById('citationCard');
+  var cText = document.getElementById('citationText'), cStatus = document.getElementById('citationStatus');
+  var cTimer;
+  cCopy.addEventListener('click', async function () {
+    clearTimeout(cTimer);
+    var txt = cText.textContent, ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(txt); ok = true;
+      }
+    } catch (e) {}
+    if (!ok) {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+    cCard.classList.toggle('copied', ok);
+    cStatus.textContent = ok ? 'Copied BibTeX to clipboard.' : '';
+    if (ok) cTimer = setTimeout(function () { cCard.classList.remove('copied'); cStatus.textContent = ''; }, 2200);
+  });
+
+  buildBars();
+})();
+</script>
 </body>
 </html>
