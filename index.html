@@ -70,13 +70,14 @@
       Self-Context
     </a>
     <nav>
-      <a href="#overview" class="hide-s">Overview</a>
+      <a href="#why" class="hide-s">Why It Works</a>
+      <a href="#overview" class="hide-s">Benchmarks</a>
       <a href="#method" class="hide-s">Method</a>
-      <a href="#case-study" class="hide-s">Case Study</a>
+      <a href="#case-study" class="hide-s">Case Studies</a>
       <a href="#results" class="hide-s">Domains</a>
       <a href="#ablations" class="hide-s">Ablations</a>
       <a href="#quickstart" class="hide-s">Gateway</a>
-      <a href="https://github.com/XMUDeepLIT/Self-Context" class="navbtn" target="_blank" rel="noopener">Code &#8599;</a>
+      <a href="https://github.com/XMUDeepLIT/Self-Context" class="navbtn" target="_blank" rel="noopener">GitHub &#8599;</a>
       <button class="tbtn" id="themeBtn" type="button" aria-label="Toggle colour theme">Dark</button>
     </nav>
   </div>
@@ -86,7 +87,11 @@
   <!-- HERO -->
   <section class="hero" id="top">
     <div class="hero-in">
-      <h1 class="papertitle focusin" style="--d:.04s">
+      <div class="hero-badge rise" style="--d:.02s">
+        <span class="dot"></span> Inference-Time Context Gateway &middot; Zero Retraining
+      </div>
+
+      <h1 class="papertitle focusin" style="--d:.06s">
         <span class="grad">Self-Context</span>: Graph-Based Context Self-Management for Long-Horizon Agents
       </h1>
 
@@ -112,29 +117,103 @@
         <sup>*</sup>Equal contributions &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Project leader &nbsp;&middot;&nbsp; <sup>&ddagger;</sup>Corresponding author
       </p>
 
-      <p class="tagline rise" style="--d:.42s">
-        Long-horizon agents drown in noise and lose state. <span class="grad">Let the model curate its own context.</span>
+      <p class="tagline rise" style="--d:.40s">
+        Long-horizon agents drown in tool noise and lose state under compaction.<br>
+        <span class="grad">Let the model curate its own working graph and reversible history.</span>
       </p>
 
-      <div class="formula-strip rise" style="--d:.47s" aria-label="Core context formulation">
-        <span class="f-pill"><span class="k">Context</span><span class="m">c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></span></span>
-        <span class="f-pill"><span class="k">History</span><span class="m">U<sup>T</sup> = {fold, unfold}</span></span>
+      <div class="formula-strip rise" style="--d:.46s" aria-label="Core context formulation">
+        <span class="f-pill"><span class="k">Active Context</span><span class="m">c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></span></span>
+        <span class="f-pill"><span class="k">Reversible History</span><span class="m">U<sup>T</sup> = {fold, unfold}</span></span>
         <span class="f-pill"><span class="k">Working Graph</span><span class="m">U<sup>G</sup> = {add, edit, link, remove}</span></span>
       </div>
 
       <div class="cta rise" style="--d:.52s">
         <a class="btn-hero code" href="https://github.com/XMUDeepLIT/Self-Context" target="_blank" rel="noopener">
           <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-github"></use></svg>
-          GitHub Code
+          GitHub Repository
         </a>
         <a class="btn-hero method" href="#method">
           <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-play"></use></svg>
-          Animated Method
+          Animated Architecture
         </a>
         <a class="btn-hero" href="#citation">
           <svg class="bicon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#ic-cite"></use></svg>
-          BibTeX
+          BibTeX Citation
         </a>
+      </div>
+
+      <!-- EXECUTIVE 4-CARD KPI RIBBON -->
+      <div class="hero-kpis rise" style="--d:.58s" aria-label="Headline evaluation highlights">
+        <div class="hkpi emerald">
+          <div class="hkpi-top">
+            <span class="hkpi-num">69.8%</span>
+            <span class="hkpi-tag">#1 of 9 Methods</span>
+          </div>
+          <p class="hkpi-desc"><b>Highest macro-average score</b> on both Qwen3.8-27B &amp; Qwen3.6-27B across <b>1,019 tasks</b></p>
+        </div>
+
+        <div class="hkpi blue">
+          <div class="hkpi-top">
+            <span class="hkpi-num">+5.7 pp</span>
+            <span class="hkpi-tag">vs. Vanilla</span>
+          </div>
+          <p class="hkpi-desc"><b>Wins all 6 model&ndash;benchmark pairs</b> &mdash; reaching <b>82.0%</b> (+7.8 pp) on Terminal-Bench 2.1</p>
+        </div>
+
+        <div class="hkpi emerald">
+          <div class="hkpi-top">
+            <span class="hkpi-num">&minus;31.8%</span>
+            <span class="hkpi-tag">Fewer Turns</span>
+          </div>
+          <p class="hkpi-desc">Solves Terminal-Bench 2.1 in <b>33.6 vs. 49.3 turns</b> and QwenClawBench in <b>&minus;25.1% turns</b></p>
+        </div>
+
+        <div class="hkpi gold">
+          <div class="hkpi-top">
+            <span class="hkpi-num">0 Edits</span>
+            <span class="hkpi-tag">Plug &amp; Play</span>
+          </div>
+          <p class="hkpi-desc"><b>Drop-in OpenAI &amp; Anthropic gateway</b> &mdash; no model retraining or native tool changes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM VS SOLUTION PITCH: PAPER FIGURE 1 -->
+  <section class="pitch-sec" id="why">
+    <div class="pitch-in">
+      <div class="fighead reveal">
+        <div>
+          <div class="vtitle">Paper Figure 1 &middot; Core Motivation</div>
+          <h2 class="figname">Why Long-Horizon Agents Fail &mdash; and <span>How Self-Context Wins</span></h2>
+          <p class="fignote">Standard append-only harnesses <b>bury critical evidence under noise</b>, while summary compaction <b>irreversibly forgets early findings</b>. Self-Context resolves both at inference time.</p>
+        </div>
+      </div>
+
+      <figure class="pitch-fig rise" style="--d:.06s">
+        <img src="static/images/intro.png" width="2266" height="687"
+             alt="Paper Figure 1: Accumulating Context Noise and Irreversible Context Compaction in baselines versus Self-Context's focused history and structured working graph">
+      </figure>
+
+      <div class="pitch-cards">
+        <div class="pcard rise" style="--d:.10s">
+          <div class="pcard-kicker">1 &middot; Reversible Whole-Turn Folding</div>
+          <h3>Keep noise out without losing raw evidence</h3>
+          <p><code>fold</code> collapses a full turn <b>(h<sub>i</sub>, a<sub>i</sub>, o<sub>i</sub>)</b> into a concise summary note; <code>unfold</code> restores the exact original observation from native history whenever details are needed again.</p>
+        </div>
+
+        <div class="pcard blue rise" style="--d:.16s">
+          <div class="pcard-kicker">2 &middot; Editable Working Graph</div>
+          <h3>Preserve verified findings across 100+ turns</h3>
+          <p><code>add</code>, <code>edit</code>, <code>link</code>, and <code>remove</code> maintain an explicit DAG of <b>Goals, Subgoals, Hypotheses, and Findings</b> that never gets overwritten by compaction rounds.</p>
+        </div>
+
+        <div class="pcard gold rise" style="--d:.22s">
+          <div class="pcard-kicker">3 &middot; Harness-Agnostic Gateway</div>
+          <h3>Works with existing agents out of the box</h3>
+          <p>Placed transparently between the LLM and <b>mini-SWE-agent, OpenClaw, or ReAct</b>: native sandboxes execute untouched tools while the gateway assembles <b>c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></b>.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -145,9 +224,9 @@
       <div class="section">
         <div class="fighead reveal">
           <div>
-            <div class="vtitle">Overview &middot; 1,019 Tasks Across Search, Code, and Working</div>
-            <h2 style="font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-.02em">
-              Revise structured findings in a graph, fold noisy turns, and restore raw details on demand
+            <div class="vtitle">Main Evaluation &middot; 9 Methods &times; 2 Backbones &times; 3 Benchmarks</div>
+            <h2 style="font-size:23px;font-weight:700;color:var(--ink);letter-spacing:-.02em">
+              The only context-management method that consistently outperforms Vanilla Harness
             </h2>
           </div>
           <div class="seg-bar">
@@ -173,7 +252,6 @@
             <div class="donut-wrap">
               <div class="donut" id="donut">
                 <svg viewBox="0 0 260 260" role="img" aria-label="Recorded context-management operations">
-                  <!-- Circumference 2*pi*80 = 502.655 -->
                   <circle class="seg" r="80" cx="130" cy="130" stroke="var(--c-add)"
                           stroke-dasharray="211.87 290.79" style="--len:213.87; --d:0.08s"
                           transform="rotate(-90 130 130)"
@@ -194,7 +272,7 @@
                 <div class="donut-core">
                   <span class="k">Recorded Ops</span>
                   <span class="n" id="totalNum">0</span>
-                  <span class="u">not append-only</span>
+                  <span class="u">active curation</span>
                 </div>
               </div>
 
@@ -252,7 +330,7 @@
             <div class="blegend reveal" style="--i:1">
               <span><i style="background:var(--c-ours)"></i>Self-Context (Ours)</span>
               <span><i style="background:var(--c-van)"></i>Vanilla Harness</span>
-              <span><i style="background:var(--c-base)"></i>Competing Baselines</span>
+              <span><i style="background:var(--c-base)"></i>7 Competing Baselines</span>
               <span><i class="dash"></i>Gain over Vanilla Harness</span>
             </div>
             <p class="baxis reveal" style="--i:2" id="barAxisLbl">Macro-Average Score (%) across BrowseComp-Plus, Terminal-Bench 2.1, and QwenClawBench</p>
@@ -260,12 +338,12 @@
         </div>
 
         <p class="figcap reveal">
-          <b>Table 1 Overview.</b> Most context-management baselines fall below Vanilla Harness in macro-average score.
-          <b>Self-Context</b> achieves the highest macro-average on both backbones &mdash; rising from <b>47.8% &rarr; 51.4%</b> (+3.6 pp, &minus;12.8% turns) on Qwen3.6-27B
-          and <b>64.1% &rarr; 69.8%</b> (+5.7 pp, &minus;23.7% turns) on Qwen3.8-27B &mdash; without retraining the model or modifying native task tools.
+          <b>Key Takeaway (Table 1):</b> All 7 prior context-management baselines fall below Vanilla Harness in macro-average score due to irreversible loss or protocol overhead.
+          <b>Self-Context</b> ranks <b>#1</b> on both backbones &mdash; advancing from <b>47.8% &rarr; 51.4%</b> <mark class="hl-gain">+3.6 pp</mark> (<mark class="hl-blue">&minus;12.8% turns</mark>) on Qwen3.6-27B
+          and <b>64.1% &rarr; 69.8%</b> <mark class="hl-gain">+5.7 pp</mark> (<mark class="hl-blue">&minus;23.7% turns</mark>) on Qwen3.8-27B.
         </p>
 
-        <button class="tablebtn reveal" style="--i:1" id="tableBtn" type="button" aria-expanded="false" aria-controls="tables">View complete 18-row paper table</button>
+        <button class="tablebtn reveal" style="--i:1" id="tableBtn" type="button" aria-expanded="false" aria-controls="tables">View complete 18-row paper Table 1 &darr;</button>
 
         <div class="datatable" id="tables" hidden>
           <table>
@@ -297,8 +375,9 @@
       <div class="section" style="padding-bottom:36px">
         <div class="fighead reveal">
           <div>
-            <h2 class="figname">Self-Context Architecture</h2>
-            <p class="fignote">Interactive Figure 2 &mdash; watch history folding, selective unfolding, and working-graph edits animate turn by turn. Click any node or chip to inspect its XML protocol.</p>
+            <div class="vtitle">Paper Figure 2 &middot; Interactive Architecture</div>
+            <h2 class="figname">Turn-by-Turn <span>Self-Context Pipeline</span></h2>
+            <p class="fignote">Watch <b>Parser splitting</b>, <b>History Unfold/Fold</b>, and <b>Working-Graph edits</b> animate step by step on the exact paper vector diagram. Click any node or chip to inspect its XML protocol.</p>
           </div>
         </div>
 
@@ -325,8 +404,9 @@
       <div class="section" style="padding-bottom:36px">
         <div class="fighead reveal">
           <div>
-            <h2 class="figname">Trajectory Case Studies</h2>
-            <p class="fignote">Figures 5 &amp; 6 &mdash; step through reversible document folding (#88) and how a structured working graph prevents context overflow and summary drift (#764).</p>
+            <div class="vtitle">Paper Figures 5 &amp; 6 &middot; Real Episode Trajectories</div>
+            <h2 class="figname">Trajectory <span>Case Studies</span></h2>
+            <p class="fignote">Step through reversible document folding on <b>Task #88 (Figure 5)</b> and how an explicit working graph prevents context overflow and summary drift on <b>Task #764 (Figure 6)</b>.</p>
           </div>
         </div>
 
@@ -352,26 +432,26 @@
     <div class="stage-in">
       <div class="page-in">
         <div class="page-head reveal">
-          <span class="eyebrow">RQ1 &amp; Cumulative Efficiency &middot; Qwen3.8-27B</span>
+          <span class="eyebrow">RQ1 &amp; Figure 7 Cumulative Efficiency &middot; Qwen3.8-27B</span>
           <h2>Higher accuracy in <b>fewer turns</b> across search, code, and workspace tasks.</h2>
-          <p>Self-Context improves over Vanilla Harness on all six model&ndash;benchmark pairs and reaches Vanilla Harness's final end-of-episode performance in a fraction of the interaction budget.</p>
+          <p>Self-Context improves over Vanilla Harness on <b>all 6 model&ndash;benchmark pairs</b> and matches Vanilla's final end-of-episode score in up to <mark class="hl-gain">84% fewer turns</mark>.</p>
         </div>
 
         <div class="domain-grid" id="domainPanel">
           <div class="vpanel dom-card rise" style="--d:.05s">
-            <div class="dom-top"><span class="dom-tag">Search</span><span class="dom-tasks">830 Tasks</span></div>
+            <div class="dom-top"><span class="dom-tag">Deep Search</span><span class="dom-tasks">830 Tasks</span></div>
             <div class="dom-name">BrowseComp-Plus</div>
             <div class="dom-harness">Native Harness: ReAct + BM25 Corpus</div>
             <div class="dom-metrics">
               <div class="dm-box">
                 <div class="dm-lbl">Answer Accuracy</div>
                 <div class="dm-val">57.3%</div>
-                <div class="dm-delta">+4.2 pp vs Vanilla (53.1%)</div>
+                <div class="dm-delta">+4.2 pp vs 53.1%</div>
               </div>
               <div class="dm-box">
                 <div class="dm-lbl">Mean Turns</div>
                 <div class="dm-val">15.4</div>
-                <div class="dm-delta neutral">14.5 on Vanilla (broader search)</div>
+                <div class="dm-delta neutral">vs 14.5 (deeper verification)</div>
               </div>
             </div>
             <div class="turn-race">
@@ -381,19 +461,19 @@
           </div>
 
           <div class="vpanel dom-card rise" style="--d:.12s">
-            <div class="dom-top"><span class="dom-tag">Code</span><span class="dom-tasks">89 Tasks</span></div>
+            <div class="dom-top"><span class="dom-tag">Software &amp; CLI</span><span class="dom-tasks">89 Tasks</span></div>
             <div class="dom-name">Terminal-Bench 2.1</div>
             <div class="dom-harness">Native Harness: mini-SWE-agent (Docker / Harbor)</div>
             <div class="dom-metrics">
               <div class="dm-box">
                 <div class="dm-lbl">Task Success</div>
                 <div class="dm-val">82.0%</div>
-                <div class="dm-delta">+7.8 pp vs Vanilla (74.2%)</div>
+                <div class="dm-delta">+7.8 pp vs 74.2%</div>
               </div>
               <div class="dm-box">
                 <div class="dm-lbl">Mean Turns</div>
                 <div class="dm-val">33.6</div>
-                <div class="dm-delta">&minus;31.8% vs Vanilla (49.3)</div>
+                <div class="dm-delta">&minus;31.8% vs 49.3</div>
               </div>
             </div>
             <div class="turn-race">
@@ -403,19 +483,19 @@
           </div>
 
           <div class="vpanel dom-card rise" style="--d:.19s">
-            <div class="dom-top"><span class="dom-tag">Working</span><span class="dom-tasks">100 Tasks</span></div>
+            <div class="dom-top"><span class="dom-tag">Workspace Agent</span><span class="dom-tasks">100 Tasks</span></div>
             <div class="dom-name">QwenClawBench v1.1</div>
             <div class="dom-harness">Native Harness: OpenClaw Workspace Agent</div>
             <div class="dom-metrics">
               <div class="dm-box">
                 <div class="dm-lbl">Mean Task Score</div>
                 <div class="dm-val">70.2%</div>
-                <div class="dm-delta">+5.2 pp vs Vanilla (65.0%)</div>
+                <div class="dm-delta">+5.2 pp vs 65.0%</div>
               </div>
               <div class="dm-box">
                 <div class="dm-lbl">Mean Turns</div>
                 <div class="dm-val">12.8</div>
-                <div class="dm-delta">&minus;25.1% vs Vanilla (17.1)</div>
+                <div class="dm-delta">&minus;25.1% vs 17.1</div>
               </div>
             </div>
             <div class="turn-race">
@@ -435,7 +515,7 @@
         <div class="page-head reveal">
           <span class="eyebrow">RQ2 &amp; RQ3 &middot; Component Ablations &amp; Behavioral Shift</span>
           <h2>Graph structure and history folding are <b>jointly necessary</b>.</h2>
-          <p>Removing history folding leaves verbose tool noise in terminal tasks (&minus;13.1 pp on Terminal-Bench 2.1); removing the working graph severs exploration coherence (&minus;8.8 pp on BrowseComp-Plus).</p>
+          <p>Removing history folding leaves verbose shell noise in terminal tasks (<mark class="hl-drop">&minus;13.1 pp</mark> on Terminal-Bench 2.1); removing the working graph breaks multi-hop synthesis (<mark class="hl-drop">&minus;8.8 pp</mark> on BrowseComp-Plus).</p>
         </div>
 
         <div class="split-2" id="ablPanel">
@@ -446,22 +526,22 @@
               <div class="abl-row ours" data-tip="Full Self-Context|BrowseComp+: 57.3% · Terminal-Bench 2.1: 82.0% · QwenClawBench: 70.2% · Macro Turns: 20.6">
                 <div class="abl-meta"><span class="nm">Self-Context (Full: T + G)</span><span class="sc">69.8% <small>20.6 turns</small></span></div>
                 <div class="abl-track"><div class="abl-fill" style="--w:85.1%;--d:.05s"></div></div>
-                <div class="abl-sub"><span>BCP: 57.3%</span><span>TB 2.1: 82.0%</span><span>QwenClaw: 70.2%</span></div>
+                <div class="abl-sub"><span>BCP: <b>57.3%</b></span><span>TB 2.1: <b>82.0%</b></span><span>QwenClaw: <b>70.2%</b></span></div>
               </div>
               <div class="abl-row" data-tip="w/o History Management T (Graph-Only)|BrowseComp+: 56.7% (-0.6) · Terminal-Bench 2.1: 68.9% (-13.1) · QwenClawBench: 66.4% (-3.8)">
                 <div class="abl-meta"><span class="nm">w/o History Management T (Graph-only)</span><span class="sc">64.0% <small>&minus;5.8 pp</small></span></div>
                 <div class="abl-track"><div class="abl-fill" style="--w:78.0%;--d:.14s"></div></div>
-                <div class="abl-sub"><span>BCP: 56.7%</span><span>TB 2.1: 68.9% (&minus;13.1)</span><span>QwenClaw: 66.4%</span></div>
+                <div class="abl-sub"><span>BCP: 56.7%</span><span>TB 2.1: 68.9% <em>(&minus;13.1)</em></span><span>QwenClaw: 66.4%</span></div>
               </div>
               <div class="abl-row" data-tip="w/o Graph Management G (Fold-Only)|BrowseComp+: 48.5% (-8.8) · Terminal-Bench 2.1: 68.9% (-13.1) · QwenClawBench: 66.3% (-3.9)">
                 <div class="abl-meta"><span class="nm">w/o Graph Management G (Fold-only)</span><span class="sc">61.2% <small>&minus;8.6 pp</small></span></div>
                 <div class="abl-track"><div class="abl-fill" style="--w:74.6%;--d:.22s"></div></div>
-                <div class="abl-sub"><span>BCP: 48.5% (&minus;8.8)</span><span>TB 2.1: 68.9% (&minus;13.1)</span><span>QwenClaw: 66.3%</span></div>
+                <div class="abl-sub"><span>BCP: 48.5% <em>(&minus;8.8)</em></span><span>TB 2.1: 68.9% <em>(&minus;13.1)</em></span><span>QwenClaw: 66.3%</span></div>
               </div>
               <div class="abl-row" data-tip="w/o T and G (Flat XML)|Removes both components while keeping XML <commit> formatting · Macro Avg: 57.6%">
                 <div class="abl-meta"><span class="nm">w/o T and G (XML format only)</span><span class="sc">57.6% <small>&minus;12.2 pp</small></span></div>
                 <div class="abl-track"><div class="abl-fill" style="--w:70.2%;--d:.30s"></div></div>
-                <div class="abl-sub"><span>BCP: 41.0%</span><span>TB 2.1: 76.4%</span><span>QwenClaw: 55.5%</span></div>
+                <div class="abl-sub"><span>BCP: 41.0% <em>(&minus;16.3)</em></span><span>TB 2.1: 76.4%</span><span>QwenClaw: 55.5% <em>(&minus;14.7)</em></span></div>
               </div>
             </div>
           </div>
@@ -518,7 +598,7 @@
     <div class="fighead reveal">
       <div>
         <div class="vtitle">Plug-and-Play Gateway</div>
-        <h2 style="font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.02em">Keep your agent and tools &mdash; point your SDK base URL to Self-Context</h2>
+        <h2 style="font-size:25px;font-weight:700;color:var(--ink);letter-spacing:-.02em">Keep your agent and tools &mdash; point your SDK base URL to Self-Context</h2>
       </div>
     </div>
 
@@ -623,6 +703,7 @@ uv run --no-sync python quick_start.py</code></pre>
         </div>
         <div class="foot-col">
           <span class="foot-h">Sections</span>
+          <a href="#why">Why It Works (Figure 1)</a>
           <a href="#overview">Benchmark Overview</a>
           <a href="#method">Method Pipeline</a>
           <a href="#results">Cross-Domain Gains</a>
@@ -917,7 +998,7 @@ uv run --no-sync python quick_start.py</code></pre>
         if (e.target.id === 'barPanel' && !barEls.length) buildBars();
       }
     });
-  }, { threshold: 0.16 });
+  }, { threshold: 0.14 });
   document.querySelectorAll('.rise, .reveal, #domainPanel, #ablPanel').forEach(function (el) { io.observe(el); });
 
   /* Auto-start walkthroughs on first view; pause off-screen cleanly */
@@ -1007,7 +1088,7 @@ uv run --no-sync python quick_start.py</code></pre>
     var open = tables.hidden;
     tables.hidden = !open;
     tb.setAttribute('aria-expanded', String(open));
-    tb.textContent = open ? 'Hide complete paper table' : 'View complete 18-row paper table';
+    tb.textContent = open ? 'Hide complete paper Table 1 ↑' : 'View complete 18-row paper Table 1 ↓';
   });
 
   /* ── One-Click BibTeX Copy ── */

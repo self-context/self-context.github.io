@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
-<title>Self-Context Trajectory Case Studies — Figures 5 &amp; 1</title>
+<title>Self-Context Trajectory Case Studies — Figures 5 &amp; 6</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
@@ -18,9 +18,9 @@
   --ground: #f5f7fa;
   --panel: #ffffff;
   --panel-2: #f0f4f8;
-  --ink: #131820;
-  --ink-2: #485262;
-  --ink-3: #808c9e;
+  --ink: #0b1220;
+  --ink-2: #1e293b;
+  --ink-3: #475569;
   --rule: #d5dce6;
   --rule-2: #e6ebf2;
   --accent: #147558;
@@ -89,8 +89,8 @@ body.embed .app { height: 100vh; min-height: 0; }
 .case-svg.active { display: block; }
 
 .el {
-  opacity: .20;
-  filter: saturate(.5);
+  opacity: .42;
+  filter: saturate(.82);
   transition: opacity 560ms cubic-bezier(.16,1,.3,1), filter 560ms ease, transform 500ms cubic-bezier(.34,1.56,.64,1);
   transform-box: fill-box; transform-origin: center;
 }
@@ -236,7 +236,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
   <header class="topbar">
     <div class="brand">
       <h1>Trajectory Case Studies</h1>
-      <span class="sub">Figures 5 &amp; 1 · Real BrowseComp-Plus Episodes</span>
+      <span class="sub">Figures 5 &amp; 6 · Real BrowseComp-Plus Episodes</span>
     </div>
     <div class="top-tabs">
       <a class="top-link" href="index.html">&larr; Project Page</a>
@@ -3488,8 +3488,8 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
         <g class="fx"></g>
       </svg>
 
-      <!-- Case 1: Task #764 (Figure 1 — Working Graph vs Baselines) -->
-      <svg id="svg1" class="case-svg all" viewBox="0 0 510.96 408.00" role="img" aria-label="Figure 1 Task #764 Working Graph vs Vanilla, CLM, and SLA">
+      <!-- Case 1: Task #764 (Figure 6 — Working Graph vs Baselines) -->
+      <svg id="svg1" class="case-svg all" viewBox="0 0 510.96 408.00" role="img" aria-label="Figure 6 Task #764 Working Graph vs Vanilla, CLM, and SLA">
         <defs>
 <clipPath id="c7_clip_1">
 <path transform="matrix(0.24,0,0,0.24,0,0)" d="M0 0H2125V1700H0Z" clip-rule="evenodd" />
@@ -5511,7 +5511,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     },
     {
       svgId: 'svg1',
-      kicker: 'Figure 1 · BrowseComp-Plus #764',
+      kicker: 'Figure 6 · BrowseComp-Plus #764',
       title: 'Structured Working Graph vs. Overflow & Summary Drift',
       stat: 'Solved in 11 turns (vs 23–43 failed)',
       beats: [
@@ -5802,7 +5802,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     svg.querySelectorAll('.el').forEach(function(e){ e.classList.remove('throb'); e.classList.add('lit'); });
     beatEls.forEach(function(b){ b.setAttribute('data-state', 'todo'); });
     tickEls.forEach(function(t){ t.setAttribute('data-state', 'todo'); });
-    document.getElementById('sl-n').textContent = curEp === 0 ? 'Figure 5 · #88' : 'Figure 1 · #764';
+    document.getElementById('sl-n').textContent = curEp === 0 ? 'Figure 5 · #88' : 'Figure 6 · #764';
     document.getElementById('sl-n').setAttribute('data-tone', 'pass');
     document.getElementById('sl-t').textContent = CASES[curEp].title;
     document.getElementById('sl-x').textContent = CASES[curEp].stat;

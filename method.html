@@ -18,9 +18,9 @@
   --ground: #f5f7fa;
   --panel: #ffffff;
   --panel-2: #f0f4f8;
-  --ink: #131820;
-  --ink-2: #485262;
-  --ink-3: #808c9e;
+  --ink: #0b1220;
+  --ink-2: #1e293b;
+  --ink-3: #475569;
   --rule: #d5dce6;
   --rule-2: #e6ebf2;
   --accent: #147558;
@@ -105,14 +105,14 @@ body.embed .app { height: 100vh; min-height: 0; }
 
 /* ── Organic Element Illumination ── */
 .el {
-  opacity: .22;
-  filter: saturate(.55);
+  opacity: .42;
+  filter: saturate(.82);
   transition: opacity 580ms cubic-bezier(.16,1,.3,1), filter 580ms ease, transform 520ms cubic-bezier(.34,1.56,.64,1);
   transform-box: fill-box;
   transform-origin: center;
 }
 .el.lit { opacity: 1; filter: saturate(1); }
-.el.faded { opacity: .11; filter: saturate(.3); }
+.el.faded { opacity: .26; filter: saturate(.65); }
 .el.throb { animation: softPulse 1.5s cubic-bezier(.37,0,.63,1) infinite; }
 @keyframes softPulse {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(20,117,88,0)); }
