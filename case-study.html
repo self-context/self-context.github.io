@@ -198,6 +198,16 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 84px; justify-content: center; }
 :root[data-theme="dark"] .btn.primary { color: #051911; }
 .counter { font: 600 11px/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.spd-group { display: inline-flex; align-items: center; gap: 3px; }
+.spd-group .fl { font: 600 9.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 2px; }
+.fbtn {
+  appearance: none; border: 1px solid var(--rule); background: var(--panel); color: var(--ink-2);
+  border-radius: 5px; cursor: pointer; padding: 5px 8px; font: 600 10.5px/1 var(--mono);
+  transition: all .15s;
+}
+.fbtn:hover { border-color: var(--accent); color: var(--accent); }
+.fbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .fbtn[aria-pressed="true"] { color: #051911; }
 
 .rail { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--rule); }
 .railhead { padding: 11px 14px 9px; border-bottom: 1px solid var(--rule-2); }
@@ -5434,13 +5444,19 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     <div class="transport">
       <div class="ep-switch" role="group" aria-label="Select case study">
         <button class="ep-btn" type="button" data-ep="0" aria-pressed="true">#88 Fold / Unfold</button>
-        <button class="ep-btn" type="button" data-ep="1" aria-pressed="false">#764 Graph vs Baselines</button>
+        <button class="ep-btn" type="button" data-ep="1" aria-pressed="false">#764 Graph vs. Baselines</button>
       </div>
       <button class="btn primary" id="play" type="button">▶  Play</button>
       <button class="btn" id="prev" type="button">◀</button>
       <button class="btn" id="next" type="button">▶</button>
       <div class="ticks" id="ticks"></div>
       <span class="counter" id="counter">All</span>
+      <div class="spd-group" id="speedGroup" role="group" aria-label="Animation speed">
+        <span class="fl">Speed</span>
+        <button class="fbtn" type="button" data-spd="0.7" aria-pressed="false">0.7×</button>
+        <button class="fbtn" type="button" data-spd="1" aria-pressed="true">1×</button>
+        <button class="fbtn" type="button" data-spd="1.5" aria-pressed="false">1.5×</button>
+      </div>
       <button class="btn" id="showall" type="button">Show all</button>
     </div>
   </main>
@@ -5513,21 +5529,21 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
       svgId: 'svg1',
       kicker: 'Figure 6 · BrowseComp-Plus #764',
       title: 'Structured Working Graph vs. Overflow & Summary Drift',
-      stat: 'Solved in 11 turns (vs 23–43 failed)',
+      stat: 'Solved in 11 turns (vs. 24–30 failed)',
       beats: [
         {
-          tag: '(a) Vanilla ✗', tone: 'fail', badge: '132.4k > 131k overflow',
-          t: 'Vanilla Harness drowns in raw documents and overflows at Turn 23',
-          d: 'Without pruning or folding, raw search results accumulate unchecked — the model forgets it already rejected "The West" (2023) at t7 and crashes past the 131,072-token window at t23.',
+          tag: '(a) Vanilla Harness ✗', tone: 'fail', badge: '132,039 > 131,072 tokens',
+          t: 'Vanilla Harness drowns in raw documents and overflows at Turn 24',
+          d: 'Without pruning or folding, raw search results accumulate unchecked — the model forgets it already rejected "The West" (2023) at t7, repeats redundant searches across t14–t23, and overflows the 131,072-token window at t24 (132,039 tokens, no answer).',
           start: [112, 34],
           legs: [{ pts: [[112, 78], [112, 128], [112, 162]], color: 'fail', ids: ['q764_head', 'b_van'], litAt: [['q764_head'], ['b_van'], ['b_van']] }],
           marks: [{ at: [214, 76], kind: 'fail' }],
           frame: [['b_van']], throb: ['b_van']
         },
         {
-          tag: '(b,c) CLM & SLA ✗', tone: 'fail', badge: 'Lossy drift',
-          t: 'CLM & SLA find "Collecting Ladies" — then lose it to lossy resets',
-          d: 'Both CLM (t10) and SLA (t24) actually retrieve doc 79541 ("Collecting Ladies"), but irreversible summary compression drops Gertrude Lovegrove’s marriage clue and drifts to wrong books.',
+          tag: '(b,c) CLM & SLA ✗', tone: 'fail', badge: 'Lossy drift (t28 / t30)',
+          t: 'CLM & SLA find "Collecting Ladies" — then lose it to irreversible resets',
+          d: 'Both CLM (t10) and SLA (t24) retrieve doc 79541 ("Collecting ladies"), but irreversible summary compaction at t12 (CLM, wrong answer at t28) and hard reset at t25 (SLA, turn limit at t30) sever the candidate clue.',
           start: [112, 175],
           legs: [{ pts: [[112, 202], [112, 255], [112, 312], [112, 368]], color: 'fail', ids: ['b_clm', 'b_sla'], litAt: [['b_clm'], ['b_clm'], ['b_sla'], ['b_sla']] }],
           marks: [{ at: [214, 198], kind: 'fail' }, { at: [214, 309], kind: 'fail' }],
@@ -5536,15 +5552,15 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
         {
           tag: '(d) Self-Context', tone: 'pass', badge: 'f2 rejected · f4/f5 saved',
           t: 'Self-Context records rejected candidates (f2) & verified book (f4, f5)',
-          d: 'In the working graph, f2 explicitly marks "The West (2023)" as wrong so it is never re-fetched, while t8 anchors doc 79541 ("Collecting ladies, 2013, 14 names") in nodes f4 & f5.',
+          d: 'In the working graph, f2 at t5 explicitly marks "The West (2023)" as not the right book so it is never re-fetched, while t7 anchors doc 79541 ("Collecting ladies (2013), 14 collectors") in nodes f4 & f5.',
           start: [260, 78],
           legs: [{ pts: [[368, 122], [368, 212], [368, 255], [368, 280], [368, 305]], color: 'pass', ids: ['ours_shell', 'ours_trace', 'wg_shell', 'wg_s12', 'wg_f2', 'wg_f45'], litAt: [['ours_shell', 'ours_trace'], ['wg_shell'], ['wg_s12'], ['wg_f2'], ['wg_f45']] }],
           frame: [['ours_trace'], ['wg_f2', 'wg_f45']], throb: ['wg_f45']
         },
         {
-          tag: 't11 · Solved ✓', tone: 'pass', badge: '11 turns · Correct',
+          tag: 't11 · Solved ✓', tone: 'pass', badge: '11 turns · 52.9k peak',
           t: 'Verify Gertrude Lovegrove (f6, f8) → Answer "Collecting Ladies" (a1)',
-          d: 'Subgoal s3 ("which of the 14?") links Gertrude Lovegrove (1859–1961, married 24 April 1894) in f6 & f8 and emits answer node a1: "Collecting Ladies" in just 11 turns.',
+          d: 'Subgoal s3 ("which of the 14?") links Gertrude Lovegrove (1859–1961, married 24 April 1894) in f6 (t9) & f8 (t11) and emits answer node a1: "Collecting Ladies" in 11 turns (peak context 52.9k tokens).',
           start: [368, 312],
           legs: [{ pts: [[368, 332], [368, 355], [368, 382]], color: 'pass', ids: ['wg_s3', 'wg_a1'], litAt: [['wg_s3'], ['wg_s3'], ['wg_a1']] }],
           marks: [{ at: [498, 76], kind: 'pass' }, { at: [488, 382], kind: 'pass' }],
@@ -5665,13 +5681,21 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     p.setAttribute('d', kind === 'fail' ? 'M-3 -3 L3 3 M3 -3 L-3 3' : 'M-3.4 0.3 L-1 2.8 L3.7 -2.8');
     g.appendChild(p); marksG().appendChild(g); ripple(x, y, kind || 'pass');
   }
+  var playbackRate = 1;
+  document.querySelectorAll('#speedGroup .fbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      playbackRate = parseFloat(b.getAttribute('data-spd')) || 1;
+      document.querySelectorAll('#speedGroup .fbtn').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+
   function fly(ids, to, arcLift, color){
     var bb = bboxOf(ids); if (!bb) return;
     var cx = (bb[0] + bb[2]) * .5, cy = (bb[1] + bb[3]) * .5;
     var g = document.createElementNS(SVGNS, 'g'); g.setAttribute('class', 'flyer');
     nodes(ids).forEach(function(e){ var cl = e.cloneNode(true); cl.classList.add('lit'); g.appendChild(cl); });
     fxG().appendChild(g);
-    var t0 = null, dur = reduce ? 1 : 900, lift = arcLift || -20;
+    var t0 = null, dur = reduce ? 1 : Math.round(1400 / playbackRate), lift = arcLift || -20;
     (function step(ts){
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur), e = ease(k);
@@ -5760,7 +5784,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     var l = b.legs[0];
     mainDot = mkDot(b.start[0], b.start[1], l.color || b.tone);
     var curve = smoothPath([b.start].concat(l.pts));
-    var L = polylen(curve), dur = reduce ? 1 : Math.max(520, Math.min(1300, L / 240 * 1000)), t0 = null;
+    var L = polylen(curve), dur = reduce ? 1 : Math.round(Math.max(1000, Math.min(2150, L / 145 * 1000)) / playbackRate), t0 = null;
     var marks = l.pts.map(function(wp, idx){ return { p: wp, frac: (idx + 1) / l.pts.length, hit: false, ids: l.litAt ? l.litAt[idx] : null }; });
 
     function step(ts){
@@ -5780,7 +5804,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
         cls(b.throb || [], 'throb', true);
         showFrames(b.frame, b.tone);
         (b.marks || []).forEach(function(mk){ mark(mk.at[0], mk.at[1], mk.kind); });
-        timer = setTimeout(function(){ timer = null; if (done) done(); }, 2500);
+        timer = setTimeout(function(){ timer = null; if (done) done(); }, Math.round(3800 / playbackRate));
       }
     }
     mainDot._raf = requestAnimationFrame(step);
@@ -5863,6 +5887,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ requestAnimationFrame(notify); });
     else requestAnimationFrame(notify);
     compact.addEventListener('change', notify);
+    if (window.ResizeObserver) new ResizeObserver(notify).observe(document.querySelector('.app'));
     setTimeout(notify, 600);
   })();
 })();

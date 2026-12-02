@@ -277,8 +277,8 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
 :root[data-theme="dark"] .btn.primary:hover { color: #051911; }
 .counter { font: 600 11px/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; padding: 0 4px; }
 
-.follow { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.follow .fl { font: 600 9.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 2px; }
+.follow, .spd-group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.follow .fl, .spd-group .fl { font: 600 9.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-right: 2px; }
 .fbtn {
   appearance: none; border: 1px solid var(--rule); background: var(--panel); color: var(--ink-2);
   border-radius: 5px; cursor: pointer; padding: 5px 8px; font: 600 10.5px/1 var(--mono);
@@ -3414,6 +3414,12 @@ body.embed .follow { display: none; }
       <button class="btn" id="next" type="button" title="Next beat (→)">▶</button>
       <div class="ticks" id="ticks" role="group" aria-label="Walkthrough beats"></div>
       <span class="counter" id="counter">01 / 10</span>
+      <div class="spd-group" id="speedGroup" role="group" aria-label="Animation speed">
+        <span class="fl">Speed</span>
+        <button class="fbtn" type="button" data-spd="0.7" aria-pressed="false">0.7×</button>
+        <button class="fbtn" type="button" data-spd="1" aria-pressed="true">1×</button>
+        <button class="fbtn" type="button" data-spd="1.5" aria-pressed="false">1.5×</button>
+      </div>
       <div class="follow" id="follow"><span class="fl">Jump</span></div>
       <button class="btn" id="showall" type="button">Show all</button>
       <button class="btn" id="reset" type="button">Replay</button>
@@ -3621,7 +3627,7 @@ body.embed .follow { display: none; }
       metrics: 'fold'
     },
     {
-      ph: 'Graph Management G', phSub: 'Editable DAG State', group: 3, tone: 'pass',
+      ph: 'Graph Management G', phSub: 'Editable Working Graph', group: 3, tone: 'pass',
       t: 'Add Finding f9 under Subgoal s1 ("New Finding Added!")',
       d: 'Starting from prior graph G_{t-1}, op="add" attaches distilled finding f9 ("Keep questions that separate models.") under s1 so conclusions survive even after raw turns are folded.',
       start: [86, 342],
@@ -3787,7 +3793,7 @@ body.embed .follow { display: none; }
       src: 'Delivered to π_θ at Turn t+1 — 40% smaller than raw history',
       blocks: [{ lang: 'Turn t+1 Input Summary', code:
         'F_t: Turns [1(folded), 2(unfolded), 3, 4(folded), 5, 6(folded), 7]\n' +
-        'G_t: Active DAG {g, s1, s2, s4(done), f8(linked), f9(new)} (p3 removed)\n' +
+        'G_t: Active Working Graph {g, s1, s2, s4(done), f8(linked), f9(new)} (p3 removed)\n' +
         'Result: +5.7 pp macro-average gain & −23.7% turns on Qwen3.8-27B'
       }]
     }
@@ -3951,6 +3957,14 @@ body.embed .follow { display: none; }
     var bb = bboxOf(ids);
     if (bb) ripple((bb[0] + bb[2]) * .5, (bb[1] + bb[3]) * .5, color || 'pass');
   }
+  var playbackRate = 1;
+  document.querySelectorAll('#speedGroup .fbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      playbackRate = parseFloat(b.getAttribute('data-spd')) || 1;
+      document.querySelectorAll('#speedGroup .fbtn').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+
   function fly(ids, to, arcLift, color){
     var bb = bboxOf(ids); if (!bb) return;
     var cx = (bb[0] + bb[2]) * .5, cy = (bb[1] + bb[3]) * .5;
@@ -3959,7 +3973,7 @@ body.embed .follow { display: none; }
       var cl = e.cloneNode(true); cl.classList.add('lit'); g.appendChild(cl);
     });
     fx.appendChild(g);
-    var t0 = null, dur = reduce ? 1 : 960, lift = arcLift || -28;
+    var t0 = null, dur = reduce ? 1 : Math.round(1480 / playbackRate), lift = arcLift || -28;
     (function step(ts){
       if (t0 === null) t0 = ts;
       var k = Math.min(1, (ts - t0) / dur), e = easeOrganic(k);
@@ -3973,11 +3987,11 @@ body.embed .follow { display: none; }
     })(performance.now());
   }
 
-  var SPEED = 420;
+  var SPEED = 215;
   function travel(dot, rawWaypoints, speed, done, color, litAt){
     var anchorPts = [[dot.x, dot.y]].concat(rawWaypoints);
     var curve = smoothPath(anchorPts, 20);
-    var L = polylen(curve), dur = reduce ? 1 : Math.max(460, Math.min(1450, L / (SPEED * (speed || 1)) * 1000)), t0 = null;
+    var L = polylen(curve), dur = reduce ? 1 : Math.round(Math.max(1050, Math.min(2350, L / (SPEED * (speed || 1)) * 1000)) / playbackRate), t0 = null;
     var wpMarks = rawWaypoints.map(function(wp, idx){
       return { p: wp, frac: (idx + 1) / rawWaypoints.length, hit: false, ids: litAt ? litAt[idx] : null };
     });
@@ -4114,7 +4128,7 @@ body.embed .follow { display: none; }
       (b.produce || []).forEach(function(pr){ setTimeout(function(){ if (cur === i) produce(pr.ids, pr.color || b.tone); }, pr.delay || 0); });
       if (b.metrics) setMetrics(b.metrics, true);
       extraDots.forEach(function(d){ d.g.style.opacity = 0; });
-      var hold = b.hold || 2400;
+      var hold = Math.round((b.hold || 3900) / playbackRate);
       timer = setTimeout(function(){
         timer = null;
         extraDots.forEach(function(d){ if (d.g.parentNode) d.g.parentNode.removeChild(d.g); });
@@ -4305,6 +4319,7 @@ body.embed .follow { display: none; }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ requestAnimationFrame(notify); });
     else requestAnimationFrame(notify);
     compact.addEventListener('change', notify);
+    if (window.ResizeObserver) new ResizeObserver(notify).observe(document.querySelector('.app'));
     setTimeout(notify, 600);
   })();
 })();
