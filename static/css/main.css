@@ -1035,3 +1035,28 @@ footer.site-foot {
 .tip .v { font-family: var(--mono); font-weight: 600; color: var(--sc-deep); }
 [data-theme="dark"] .tip .v { color: var(--sc); }
 .tip-close { display: none; }
+
+/* Bilingual Remotion Performance Showcase Video Panel */
+.vid-panel {
+  max-width: 1180px; margin: 20px auto 0; padding: 18px 22px 20px; text-align: left;
+}
+.vid-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 12px;
+}
+.vid-dl {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  color: var(--sc-deep); padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg1);
+}
+[data-theme="dark"] .vid-dl { color: var(--sc); }
+.vid-frame {
+  border-radius: 12px; overflow: hidden; background: #091017;
+  border: 1px solid rgba(148, 163, 184, .22);
+}
+.vid-frame video {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+}
+@media (max-width: 600px) {
+  .vid-panel { padding: 14px 14px 16px; margin-top: 16px; }
+}

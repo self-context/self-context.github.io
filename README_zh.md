@@ -4,6 +4,8 @@
 
 **Self-Context：面向长程智能体的图结构上下文自管理框架**（[arXiv:2612.01681](https://arxiv.org/abs/2612.01681)）交互式中英双语项目主页。
 
+[![Self-Context 15 秒基准性能总览动画](static/media/showcase_zh.gif)](https://self-context.github.io/static/media/showcase_zh.mp4)
+
 - **在线主页（简体中文）**：[https://self-context.github.io/?lang=zh](https://self-context.github.io/?lang=zh)
 - **在线主页（English）**：[https://self-context.github.io/](https://self-context.github.io/)
 - **论文原文（arXiv）**：[https://arxiv.org/abs/2612.01681](https://arxiv.org/abs/2612.01681)

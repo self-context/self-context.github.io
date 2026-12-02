@@ -211,6 +211,18 @@
           <p class="lfoot" data-i18n="lc_foot"><b>Faster convergence:</b> Self-Context reaches Vanilla Harness&rsquo;s final <b>74.2%</b> success by <b>turn 61</b> (vs. turn 100) and finishes at <b>82.0%</b> in <b>33.6</b> mean turns.</p>
         </div>
       </div>
+
+      <!-- 15s Bilingual Pure-Performance Showcase Reel (Remotion H.264 MP4) -->
+      <div class="vpanel vid-panel" id="showcasePanel">
+        <div class="vid-head">
+          <div class="vtitle" style="margin-bottom:0" data-i18n="vid_title">15s Performance Overview &middot; 9-Method Leaderboard, 6/6 Gains &amp; Convergence</div>
+          <a class="vid-dl" id="showcaseLink" href="static/media/showcase_en.mp4" target="_blank" rel="noopener" data-i18n="vid_dl">HD MP4 &#8599;</a>
+        </div>
+        <div class="vid-frame">
+          <video id="showcaseVideo" src="static/media/showcase_en.mp4" autoplay loop muted playsinline preload="metadata"
+                 aria-label="Self-Context 15-second benchmark performance showcase"></video>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -698,6 +710,8 @@ app = create_app(GatewayConfig(
     hb_leg_c: '<i class="sw swc"></i>Self-Context（本文方法）',
     lc_title: '随轮次预算变化的累计成功率 &middot; Terminal-Bench 2.1',
     lc_foot: '<b>更快收敛：</b>Self-Context 在<b>第 61 轮</b>即追平 Vanilla Harness 最终 <b>74.2%</b> 的成功率（后者需 100 轮），并以平均 <b>33.6</b> 轮达到 <b>82.0%</b>。',
+    vid_title: '15 秒纯性能总览动画 &middot; 九方法总榜、双模型全胜与收敛曲线',
+    vid_dl: '高清 MP4 &#8599;',
     s1_no: '01 &middot; 核心思想',
     s1_h2: '由智能体从内部自主策展上下文，且不丢失任何原始历史',
     s1_lead: '长程智能体面临两大核心上下文瓶颈：一是随着冗长终端日志、失效假设与干扰文档不断涌入而产生的<b>累积上下文噪声</b>；二是外部摘要重写丢弃后续轮次仍需核对的原始证据所导致的<b>不可逆上下文压缩</b>。<b>Self-Context</b> 是位于冻结大模型与其原生智能体框架之间的即插即用图结构上下文自管理框架，在每一轮通过<b>历史管理</b> <code>&#x1D4AF;</code>（整轮可逆 <code>fold</code> / <code>unfold</code>，生成关键历史 <code>F_t</code>）与<b>图管理</b> <code>&#x1D4A2;</code>（可编辑工作图 <code>G_t</code>）组装模型输入 <code>c_t = F_t &oplus; G_t</code>。',
@@ -1622,6 +1636,15 @@ app = create_app(GatewayConfig(
     refreshPlaygroundLang();
     syncStageLang();
     syncHud();
+
+    var sv = document.getElementById('showcaseVideo'), sl = document.getElementById('showcaseLink');
+    var targetVid = curLang === 'zh' ? 'static/media/showcase_zh.mp4' : 'static/media/showcase_en.mp4';
+    if (sv && sv.getAttribute('src') !== targetVid) {
+      sv.setAttribute('src', targetVid);
+      sv.load();
+      if (!REDUCED) { var vp = sv.play(); if (vp && vp.catch) vp.catch(function () {}); }
+    }
+    if (sl) sl.href = targetVid;
 
     if (pushUrl && window.history && window.history.replaceState) {
       try {
