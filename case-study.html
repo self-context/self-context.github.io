@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Google+Sans+Code:ital,wght@0,400..700;1,400..700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..600&display=swap">
-<script>(function(){var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var q=null;try{q=new URLSearchParams(location.search).get("lang");}catch(e){}var lg=(q==="zh"||q==="en")?q:(localStorage.getItem("lang")||"en");document.documentElement.setAttribute("data-lang",lg);document.documentElement.setAttribute("lang",lg==="zh"?"zh-CN":"en");})();</script>
 <style>
 :root {
-  --sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --serif: 'Literata', Georgia, 'Times New Roman', serif;
-  --mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Google Sans Flex', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --serif: 'Literata', 'Noto Serif SC', 'Songti SC', Georgia, 'Times New Roman', serif;
+  --mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans SC', monospace;
   --sheet: #ffffff;
   --ground: #fafafb;
   --panel: #ffffff;
@@ -236,7 +236,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
 @media (max-width: 880px) {
   .app { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; min-height: 0; }
   body.embed .app { height: auto; }
-  .sheet { aspect-ratio: 510 / 380; flex: none; height: auto; }
+  .sheet { aspect-ratio: 510 / 396; flex: none; height: auto; }
   .rail { border-left: 0; border-top: 1px solid var(--rule); max-height: 280px; }
 }
 </style>
@@ -245,11 +245,12 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <h1>Trajectory Case Studies</h1>
-      <span class="sub">Figures 5 &amp; 6 · Real BrowseComp-Plus Episodes</span>
+      <h1 id="topH1">Trajectory Case Studies</h1>
+      <span class="sub" id="topSub">Figures 5 &amp; 6 · Real BrowseComp-Plus Episodes</span>
     </div>
     <div class="top-tabs">
-      <a class="top-link" href="index.html">&larr; Project Page</a>
+      <button class="top-link" id="langBtn" type="button" style="cursor:pointer">&#20013;&#25991;</button>
+      <a class="top-link" id="backLink" href="index.html">&larr; Project Page</a>
     </div>
   </header>
 
@@ -5443,8 +5444,8 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
 
     <div class="transport">
       <div class="ep-switch" role="group" aria-label="Select case study">
-        <button class="ep-btn" type="button" data-ep="0" aria-pressed="true">#88 Fold / Unfold</button>
-        <button class="ep-btn" type="button" data-ep="1" aria-pressed="false">#764 Graph vs. Baselines</button>
+        <button class="ep-btn" id="epBtn0" type="button" data-ep="0" aria-pressed="true">#88 Fold / Unfold</button>
+        <button class="ep-btn" id="epBtn1" type="button" data-ep="1" aria-pressed="false">#764 Graph vs. Baselines</button>
       </div>
       <button class="btn primary" id="play" type="button">▶  Play</button>
       <button class="btn" id="prev" type="button">◀</button>
@@ -5452,7 +5453,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
       <div class="ticks" id="ticks"></div>
       <span class="counter" id="counter">All</span>
       <div class="spd-group" id="speedGroup" role="group" aria-label="Animation speed">
-        <span class="fl">Speed</span>
+        <span class="fl" id="spdLbl">Speed</span>
         <button class="fbtn" type="button" data-spd="0.7" aria-pressed="false">0.7×</button>
         <button class="fbtn" type="button" data-spd="1" aria-pressed="true">1×</button>
         <button class="fbtn" type="button" data-spd="1.5" aria-pressed="false">1.5×</button>
@@ -5468,7 +5469,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     </div>
     <div class="steps" id="steps"></div>
     <div class="railfoot">
-      <span>Space: Play/Pause · ←/→: Step</span>
+      <span id="rfKeys">Space: Play/Pause · ←/→: Step</span>
       <span id="railStat">−89% context chars</span>
     </div>
   </aside>
@@ -5569,6 +5570,69 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
       ]
     }
   ];
+
+  var curLang = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+  var CASES_ZH = [
+    {
+      kicker: '图 5 · BrowseComp-Plus #88',
+      title: '可逆文档折叠与按需选择性重开',
+      stat: '折叠 27.6k 字符 → 按需恢复',
+      slnOverview: '图 5 · #88',
+      beats: [
+        {
+          tag: 't12–t13 · 读取', badge: '27,656 原始字符',
+          t: '(a) 在第 12 与第 13 轮读取文档 14811 共 300 行',
+          d: '为查找 Johannes Schumacher 的德国故乡，智能体依次读取第 1–150 行（第 12 轮，确认为 VOC 插画师 Schumacher）与第 150–299 行（第 13 轮），累计写入 27.6k 原始字符。'
+        },
+        {
+          tag: 't14 · 折叠', badge: '体积 −89%',
+          t: '(b) 启动生平检索前整轮折叠第 12 与第 13 轮',
+          d: '由于尚未定位具体故乡，模型输出 <node op="fold" turns="12,13"/>，将 13,418 + 14,238 字符压缩为单行摘要，同时在 H_t 中无损保留完整轮次。'
+        },
+        {
+          tag: 't15–t24 · 检索', badge: '10 轮纯净窗口',
+          t: '(b) 在零膨胀窗口中连续执行 10 轮档案检索',
+          d: '在文档 14811 被折叠让出空间后，第 15–24 轮在精简无干扰的上下文窗口中深入检索荷兰史料（Hallema 1951、Swellengrebel 1776 游记）。'
+        },
+        {
+          tag: 't25 · 展开 12', badge: '第 12 轮无损恢复',
+          t: '(c) 选择性展开：仅重开第 12 轮，第 13 轮保持折叠',
+          d: '在第 25 轮，模型通过 <node op="unfold" turns="12"/> 将第 1–150 行无损恢复进 F26 以核对原文措辞，而第 13 轮继续保持折叠（节省 14,238 字符）直至第 28 轮作答。'
+        }
+      ]
+    },
+    {
+      kicker: '图 6 · BrowseComp-Plus #764',
+      title: '结构化工作图对比上下文溢出与摘要漂移',
+      stat: '11 轮成功求解（基线 24–30 轮均失败）',
+      slnOverview: '图 6 · #764',
+      beats: [
+        {
+          tag: '(a) 原生基线 ✗', badge: '132,039 > 131,072 tokens',
+          t: 'Vanilla Harness 被原始文档淹没，于第 24 轮发生窗口溢出',
+          d: '缺乏剪枝与折叠时，原始检索结果无限累积——模型遗忘自己在 t7 已排除《The West》(2023)，在 t14–t23 反复重复检索，最终在 t24 超出 131,072-token 上限（132,039 tokens，未能作答）。'
+        },
+        {
+          tag: '(b,c) CLM 与 SLA ✗', badge: '有损漂移 (t28 / t30)',
+          t: 'CLM 与 SLA 虽检索到《Collecting Ladies》，却因不可逆重置丢失线索',
+          d: 'CLM（t10）与 SLA（t24）均曾命中文档 79541（“Collecting ladies”），但 CLM 在 t12 的不可逆摘要压缩（t28 答错）与 SLA 在 t25 的硬重置（t30 耗尽轮次）切断了关键候选线索。'
+        },
+        {
+          tag: '(d) Self-Context', badge: 'f2 已排除 · f4/f5 已锚定',
+          t: 'Self-Context 在工作图中记录排除项 (f2) 与目标专著 (f4, f5)',
+          d: '工作图节点 f2 在 t5 显式标记《The West (2023)》并非目标书籍以避免重复抓取，同时在 t7 用节点 f4 与 f5 锚定文档 79541（《Collecting ladies》(2013)，14 位女性藏家）。'
+        },
+        {
+          tag: 't11 · 求解成功 ✓', badge: '11 轮 · 峰值 52.9k',
+          t: '核实 Gertrude Lovegrove (f6, f8) → 输出答案《Collecting Ladies》(a1)',
+          d: '子目标 s3（“14 人中的哪一位？”）在 f6（t9）与 f8（t11）关联核实 Gertrude Lovegrove（1859–1961，1894 年 4 月 24 日结婚），仅用 11 轮（峰值 52.9k tokens）在节点 a1 给出正确答案。'
+        }
+      ]
+    }
+  ];
+
+  function epMeta(idx){ return curLang === 'zh' ? CASES_ZH[idx] : CASES[idx]; }
+  function epBeat(idx, i){ return curLang === 'zh' ? CASES_ZH[idx].beats[i] : CASES[idx].beats[i]; }
 
   var curEp = 0, cur = -1, playing = false, timer = null, mainDot = null;
   var stepsEl = document.getElementById('steps'), ticksEl = document.getElementById('ticks');
@@ -5735,26 +5799,27 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
   }
 
   function buildRail(){
-    var ep = CASES[curEp];
-    document.getElementById('railKicker').textContent = ep.kicker;
-    document.getElementById('railTitle').textContent = ep.title;
-    document.getElementById('railStat').textContent = ep.stat;
+    var ep = CASES[curEp], em = epMeta(curEp);
+    document.getElementById('railKicker').textContent = em.kicker;
+    document.getElementById('railTitle').textContent = em.title;
+    document.getElementById('railStat').textContent = em.stat;
     stepsEl.innerHTML = ''; ticksEl.innerHTML = ''; beatEls = []; tickEls = [];
     ep.beats.forEach(function(b, i){
+      var lb = epBeat(curEp, i);
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'beat'; bt.setAttribute('data-state', 'todo');
-      bt.innerHTML = '<span class="ix">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><span class="t">' + fmtText(b.t) + '</span><span class="d">' + fmtText(b.d) + '</span>';
+      bt.innerHTML = '<span class="ix">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><span class="t">' + fmtText(lb.t) + '</span><span class="d">' + fmtText(lb.d) + '</span>';
       bt.addEventListener('click', function(){ go(i, 'beat'); });
       stepsEl.appendChild(bt); beatEls.push(bt);
 
       var tk = document.createElement('button'); tk.type = 'button'; tk.className = 'tick'; tk.setAttribute('data-state', 'todo');
-      tk.title = b.t; tk.addEventListener('click', function(){ go(i, 'beat'); });
+      tk.title = lb.t; tk.addEventListener('click', function(){ go(i, 'beat'); });
       ticksEl.appendChild(tk); tickEls.push(tk);
     });
   }
 
   function syncBtn(){
     var b = document.getElementById('play');
-    b.textContent = playing ? '❚❚  Pause' : '▶  Play';
+    b.textContent = curLang === 'zh' ? (playing ? '❚❚  暂停' : '▶  播放') : (playing ? '❚❚  Pause' : '▶  Play');
     b.setAttribute('aria-pressed', playing ? 'true' : 'false');
   }
 
@@ -5768,14 +5833,14 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
   }
 
   function runBeat(i, done){
-    var ep = CASES[curEp], b = ep.beats[i], svg = activeSvg();
+    var ep = CASES[curEp], b = ep.beats[i], lb = epBeat(curEp, i), svg = activeSvg();
     cur = i; svg.classList.remove('all');
     beatEls.forEach(function(el, k){ el.setAttribute('data-state', k < i ? 'done' : (k === i ? 'now' : 'todo')); });
     tickEls.forEach(function(el, k){ el.setAttribute('data-state', k < i ? 'done' : (k === i ? 'now' : 'todo')); });
     var sln = document.getElementById('sl-n'), slx = document.getElementById('sl-x');
-    sln.textContent = b.tag; sln.setAttribute('data-tone', b.tone || 'pass');
-    document.getElementById('sl-t').innerHTML = fmtText(b.t);
-    if (b.badge) { slx.textContent = b.badge; slx.hidden = false; } else slx.hidden = true;
+    sln.textContent = lb.tag; sln.setAttribute('data-tone', b.tone || 'pass');
+    document.getElementById('sl-t').innerHTML = fmtText(lb.t);
+    if (lb.badge) { slx.textContent = lb.badge; slx.hidden = false; } else slx.hidden = true;
     document.getElementById('counter').textContent = '0' + (i + 1) + ' / 0' + ep.beats.length;
 
     svg.querySelectorAll('.el').forEach(function(e){ e.classList.remove('throb'); });
@@ -5826,12 +5891,13 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
     svg.querySelectorAll('.el').forEach(function(e){ e.classList.remove('throb'); e.classList.add('lit'); });
     beatEls.forEach(function(b){ b.setAttribute('data-state', 'todo'); });
     tickEls.forEach(function(t){ t.setAttribute('data-state', 'todo'); });
-    document.getElementById('sl-n').textContent = curEp === 0 ? 'Figure 5 · #88' : 'Figure 6 · #764';
+    var em = epMeta(curEp);
+    document.getElementById('sl-n').textContent = curLang === 'zh' ? CASES_ZH[curEp].slnOverview : (curEp === 0 ? 'Figure 5 · #88' : 'Figure 6 · #764');
     document.getElementById('sl-n').setAttribute('data-tone', 'pass');
-    document.getElementById('sl-t').textContent = CASES[curEp].title;
-    document.getElementById('sl-x').textContent = CASES[curEp].stat;
+    document.getElementById('sl-t').textContent = em.title;
+    document.getElementById('sl-x').textContent = em.stat;
     document.getElementById('sl-x').hidden = false;
-    document.getElementById('counter').textContent = 'All / 0' + CASES[curEp].beats.length;
+    document.getElementById('counter').textContent = (curLang === 'zh' ? '全览 / 0' : 'All / 0') + CASES[curEp].beats.length;
   }
 
   function selectEpisode(idx, autoPlay){
@@ -5864,16 +5930,54 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, 
 
   if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
   function applyTheme(t){ if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); }
+  function applyLang(next){
+    var zh = next === 'zh';
+    curLang = zh ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', curLang);
+    document.documentElement.setAttribute('lang', zh ? 'zh-CN' : 'en');
+    localStorage.setItem('lang', curLang);
+    document.title = zh ? 'Self-Context 真实轨迹案例 — 图 5 与图 6' : 'Self-Context Trajectory Case Studies — Figures 5 & 6';
+    document.getElementById('topH1').textContent = zh ? '真实评测轨迹案例' : 'Trajectory Case Studies';
+    document.getElementById('topSub').textContent = zh ? '图 5 与图 6 · BrowseComp-Plus 真实运行回合' : 'Figures 5 & 6 · Real BrowseComp-Plus Episodes';
+    document.getElementById('langBtn').textContent = zh ? 'EN' : '中文';
+    document.getElementById('backLink').innerHTML = zh ? '&larr; 返回项目主页' : '&larr; Project Page';
+    document.getElementById('backLink').href = zh ? 'index.html?lang=zh' : 'index.html';
+    document.getElementById('epBtn0').textContent = zh ? '#88 折叠 / 展开' : '#88 Fold / Unfold';
+    document.getElementById('epBtn1').textContent = zh ? '#764 工作图对比基线' : '#764 Graph vs. Baselines';
+    document.getElementById('spdLbl').textContent = zh ? '倍速' : 'Speed';
+    document.getElementById('showall').textContent = zh ? '显示全景' : 'Show all';
+    document.getElementById('rfKeys').textContent = zh ? 'Space：播放/暂停 · ←/→：步进' : 'Space: Play/Pause · ←/→: Step';
+    buildRail();
+    syncBtn();
+    if (cur >= 0 && !activeSvg().classList.contains('all')) {
+      beatEls.forEach(function(el, k){ el.setAttribute('data-state', k < cur ? 'done' : (k === cur ? 'now' : 'todo')); });
+      tickEls.forEach(function(el, k){ el.setAttribute('data-state', k < cur ? 'done' : (k === cur ? 'now' : 'todo')); });
+      var lb = epBeat(curEp, cur);
+      document.getElementById('sl-n').textContent = lb.tag;
+      document.getElementById('sl-t').innerHTML = fmtText(lb.t);
+      if (lb.badge) { document.getElementById('sl-x').textContent = lb.badge; document.getElementById('sl-x').hidden = false; }
+    } else {
+      showAll();
+    }
+  }
+  document.getElementById('langBtn').addEventListener('click', function(){
+    applyLang(curLang === 'zh' ? 'en' : 'zh');
+  });
   window.addEventListener('message', function(e){
     if (!e.data) return;
     if (e.data.theme) applyTheme(e.data.theme);
+    if (e.data.lang && e.data.lang !== curLang) applyLang(e.data.lang);
     if (e.data.pause && playing) { playing = false; clearLayers(); syncBtn(); }
     if (e.data.autoStart && !playing && !reduce && activeSvg().classList.contains('all')) { go(0, 'all'); }
     if (typeof e.data.selectCase === 'number') selectEpisode(e.data.selectCase, true);
   });
-  window.addEventListener('storage', function(e){ if (e.key === 'theme') applyTheme(e.newValue); });
+  window.addEventListener('storage', function(e){
+    if (e.key === 'theme') applyTheme(e.newValue);
+    if (e.key === 'lang' && e.newValue && e.newValue !== curLang) applyLang(e.newValue);
+  });
 
   selectEpisode(0, false);
+  applyLang(curLang);
   (function(){
     var compact = window.matchMedia('(max-width: 880px)');
     function notify(){

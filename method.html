@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Google+Sans+Code:ital,wght@0,400..700;1,400..700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..600&display=swap">
-<script>(function(){var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);})();</script>
+<script>(function(){var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);var q=null;try{q=new URLSearchParams(location.search).get("lang");}catch(e){}var lg=(q==="zh"||q==="en")?q:(localStorage.getItem("lang")||"en");document.documentElement.setAttribute("data-lang",lg);document.documentElement.setAttribute("lang",lg==="zh"?"zh-CN":"en");})();</script>
 <style>
 :root {
-  --sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --serif: 'Literata', Georgia, 'Times New Roman', serif;
-  --mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Google Sans Flex', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --serif: 'Literata', 'Noto Serif SC', 'Songti SC', Georgia, 'Times New Roman', serif;
+  --mono: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans SC', monospace;
   --sheet: #ffffff;
   --ground: #fafafb;
   --panel: #ffffff;
@@ -352,7 +352,7 @@ body.embed .follow { display: none; }
   body.embed .app { height: auto; }
   .stage { padding: 10px 10px 0; }
   .sheet { aspect-ratio: 844.63 / 648.23; flex: none; height: auto; }
-  .sheetlabel { max-width: calc(100% - 20px); padding: 5px 9px; }
+  .sheetlabel { max-width: 100%; padding: 5px 9px; }
   .sheetlabel .t { font-size: 12px; }
   .metrics { position: static; width: 100%; margin-top: 6px; display: none; }
   .metrics.on { display: block; }
@@ -368,14 +368,15 @@ body.embed .follow { display: none; }
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <h1>Self-Context Architecture</h1>
-      <span class="sub">Figure 2 · Interactive Vector Walkthrough</span>
+      <h1 id="topH1">Self-Context Architecture</h1>
+      <span class="sub" id="topSub">Figure 2 · Interactive Vector Walkthrough</span>
     </div>
     <div class="runcfg">
-      <span class="cfg"><span class="dot"></span>Context <b>c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></b></span>
-      <span class="cfg">History <b>U<sup>T</sup> = {fold, unfold}</b></span>
-      <span class="cfg">Graph <b>U<sup>G</sup> = {add, edit, link, remove}</b></span>
-      <a class="top-link" href="index.html">&larr; Project Page</a>
+      <span class="cfg"><span class="dot"></span><span id="cfgCtx">Context</span> <b>c<sub>t</sub> = F<sub>t</sub> &oplus; G<sub>t</sub></b></span>
+      <span class="cfg"><span id="cfgHist">History</span> <b>U<sup>T</sup> = {fold, unfold}</b></span>
+      <span class="cfg"><span id="cfgGraph">Graph</span> <b>U<sup>G</sup> = {add, edit, link, remove}</b></span>
+      <button class="top-link" id="langBtn" type="button" style="cursor:pointer">&#20013;&#25991;</button>
+      <a class="top-link" id="backLink" href="index.html">&larr; Project Page</a>
     </div>
   </header>
 
@@ -3415,12 +3416,12 @@ body.embed .follow { display: none; }
       <div class="ticks" id="ticks" role="group" aria-label="Walkthrough beats"></div>
       <span class="counter" id="counter">01 / 10</span>
       <div class="spd-group" id="speedGroup" role="group" aria-label="Animation speed">
-        <span class="fl">Speed</span>
+        <span class="fl" id="spdLbl">Speed</span>
         <button class="fbtn" type="button" data-spd="0.7" aria-pressed="false">0.7×</button>
         <button class="fbtn" type="button" data-spd="1" aria-pressed="true">1×</button>
         <button class="fbtn" type="button" data-spd="1.5" aria-pressed="false">1.5×</button>
       </div>
-      <div class="follow" id="follow"><span class="fl">Jump</span></div>
+      <div class="follow" id="follow"><span class="fl" id="jmpLbl">Jump</span></div>
       <button class="btn" id="showall" type="button">Show all</button>
       <button class="btn" id="reset" type="button">Replay</button>
     </div>
@@ -3429,15 +3430,15 @@ body.embed .follow { display: none; }
   <aside class="rail" aria-label="Turn walkthrough">
     <div class="railhead">
       <div>
-        <div class="k">Turn-by-Turn Flow</div>
-        <div class="v">Click any beat or hover nodes on the sheet</div>
+        <div class="k" id="railK">Turn-by-Turn Flow</div>
+        <div class="v" id="railV">Click any beat or hover nodes on the sheet</div>
       </div>
     </div>
     <div class="steps" id="steps"></div>
     <div class="metrics" id="metrics" aria-live="polite">
       <div class="mh">
         <span class="mt" id="m-title">Turn 7 Context Telemetry</span>
-        <span class="mk">Live Footprint</span>
+        <span class="mk" id="m-mk">Live Footprint</span>
       </div>
       <div id="m-rows">
         <div class="row"><span class="lb" id="ml0">Context Size</span><span class="tr"><i class="bv" id="mb0"></i><i class="gh" id="mg0"></i></span><span class="v" id="mv0">—</span><span class="dl" id="md0"></span></div>
@@ -3447,8 +3448,8 @@ body.embed .follow { display: none; }
       </div>
     </div>
     <div class="railfoot">
-      <span><kbd>Space</kbd> play &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> step</span>
-      <span>Click blocks for XML</span>
+      <span id="rfLeft"><kbd>Space</kbd> play &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> step</span>
+      <span id="rfRight">Click blocks for XML</span>
     </div>
   </aside>
 </div>
@@ -3810,47 +3811,119 @@ body.embed .follow { display: none; }
       .replace(/\^([TG])/g, '<sup>$1</sup>');
   }
 
-  /* Build Rail & Progress Ticks */
+  /* Build Rail & Progress Ticks (Language-Aware) */
+  var curLang = document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en';
+  var GROUPS_ZH = ['单轮与解析', '按需展开', '整轮折叠', '图操作', '组装 c_t'];
+  var TELEMETRY_ZH = {
+    start:  { title: '第 7 轮起始状态 (c_{t-1})', badge: '38.4k 字符', lbs: ['上下文体积', '已折叠轮次', '工作图节点', '前缀缓存复用'] },
+    unfold: { title: '展开第 2 轮后',             badge: '+6.8k 原始 CSV', lbs: ['上下文体积', '已折叠轮次', '工作图节点', '前缀缓存复用'] },
+    fold:   { title: '折叠第 1 与第 6 轮后',      badge: '较原始 −40%', lbs: ['上下文体积', '已折叠轮次', '工作图节点', '前缀缓存复用'] },
+    graph:  { title: '执行 4 项工作图编辑后',      badge: 'G_t 已策展', lbs: ['上下文体积', '已折叠轮次', '工作图节点', '前缀缓存复用'] },
+    ready:  { title: '下一轮就绪 (c_t = F_t ⊕ G_t)', badge: '−40% 占用', lbs: ['上下文体积', '已折叠轮次', '工作图节点', '前缀缓存复用'] }
+  };
+  var BEATS_ZH = [
+    { ph: '第 t 轮 · 策略模型', phSub: 'c_{t-1} → π_θ',
+      t: '策略模型 π_θ 读取精简上下文 c_{t-1} = F_{t-1} ⊕ G_{t-1}',
+      d: '任意工具调用大模型（Qwen、Claude、GPT、DeepSeek）接收策展后的关键历史 F_{t-1} 与工作图 G_{t-1}，生成推理过程、助手回复及原生工具调用 a_t。' },
+    { ph: '第 t 轮 · 策略模型',
+      t: '原生框架 H 在真实环境中执行工具调用 a_t',
+      d: 'Self-Context 完全不改动评测框架或工具定义：a_t 原样送入框架 H（mini-SWE-agent、OpenClaw、ReAct），与终端 / 办公文档 / 检索库交互并返回原始观测 o_t。' },
+    { ph: '网关解析器', phSub: '剥离 <graph> 指令',
+      t: '解析器分离纯净回复 (r_t, h_t) 与指令流 u_t^T、u_t^G',
+      d: '在向框架返回响应前，网关解析器从模型输出末尾剥离 <graph> 标签，提取纯净推理与回复 (r_t, h_t)，以及历史管理指令 u_t^T 和工作图指令 u_t^G。' },
+    { ph: '历史管理 T', phSub: '可逆折叠 / 展开',
+      t: '按需选择性展开：从无损日志 H_{t-1} 恢复第 2 轮原始数据',
+      d: '指令 op="unfold" turns="2" 从无损原生历史 H_{t-1} 中将第 2 轮完整试运行 CSV（5 个模型共 600 条记录）无损恢复回活跃关键历史 F_t。' },
+    { ph: '历史管理 T',
+      t: '整轮可逆折叠：将第 1 轮与第 6 轮压缩为单行摘要',
+      d: '指令 op="fold" turns="1" 与 turns="6" 将冗长工具轨迹替换为精简摘要（“预算 $500；时限 3 小时”与“总分配量 970”），将上下文体积缩减 40%。' },
+    { ph: '历史管理 T',
+      t: '将当前第 7 轮 (h_t, a_t, o_t) 追加写入 H_t 与 F_t',
+      d: '工具观测 o_t 与纯净 (h_t, a_t) 合并为无损原生历史 H_t 中的第 [7] 轮，并追加在关键历史 F_t 末尾，保持高 KV 缓存前缀稳定性。' },
+    { ph: '图管理 G', phSub: '可编辑工作图',
+      t: '在子目标 s1 下新增结论节点 f9（“New Finding Added!”）',
+      d: '基于上一轮工作图 G_{t-1}，op="add" 将提炼出的已验证结论 f9（“保留能区分模型差异的题目”）挂载至 s1 下，即使原始轮次折叠也不会丢失。' },
+    { ph: '图管理 G',
+      t: '原地修订子目标 s4 状态（pending → done）并连边共享 f8',
+      d: 'op="edit" 原地将 s4 状态更新为 done 而无需重复追加节点；op="link" 将已有试运行结论 f8 同时连接至子目标 s2 作为支撑证据。' },
+    { ph: '图管理 G',
+      t: '剪枝已完成计划节点 p3（“Plan Removed!”）消除陈旧状态',
+      d: '当模拟、分析与报告均完成后，op="remove" id="p3" 主动移除过时计划节点——在长程任务中保持高达 0.88× 的删增比。' },
+    { ph: '第 t+1 轮 · 就绪', phSub: 'c_t = F_t ⊕ G_t',
+      t: '组装下一轮精简上下文 c_t = F_t ⊕ G_t（占用缩减 40%）',
+      d: '策展后的关键历史 F_t 与更新后的工作图 G_t 拼接为 c_t = F_t ⊕ G_t 送入第 t+1 轮策略 π_θ——完整保留核心证据的同时卸下冗余工具噪声。' }
+  ];
+  var DETAILS_ZH = [
+    '1 · 新增节点 (id=f9, parents=s1)',
+    '2 · 原地修订 (id=s4, pending → done)',
+    '3 · 跨目标连边 (id=f8, 新增父节点 s2)',
+    '4 · 主动剪枝 (id=p3, 计划已完成)'
+  ];
+  var EX_ZH = {
+    policy: { title: '第 t 轮策略模型 π_θ · 输入排布', src: '即插即用 OpenAI / Anthropic 代理网关 — 零重训、零工具改动', note: '除非显式折叠或展开，历史前缀 F_{t-1} 保持追加稳定，从而最大化 KV 缓存前缀复用。' },
+    harness: { title: '原生框架 H 与执行环境', src: '原生兼容 ReAct、mini-SWE-agent（Docker / Harbor）与 OpenClaw' },
+    parser: { title: '网关 XML 解析器 — 双路指令流', src: '模型在助手消息末尾内联输出 <graph> 指令块' },
+    unfold: { title: '选择性展开 · 第 2 轮无损恢复', src: 'op="unfold" turns="2" 从 H_{t-1} 逐字节恢复原始记录', note: '不同于不可逆摘要（CLM / SLA），被折叠轮次随时可 100% 按需恢复。' },
+    fold: { title: '整轮折叠 · 压缩第 1 轮与第 6 轮', src: 'op="fold" 将庞大原始工具输出替换为单行摘要' },
+    g_add: { title: '工作图新增 · 沉淀结论节点 f9', src: '将已核实结论显式挂载在子目标 s1 下持久保存' },
+    g_edit: { title: '工作图修订与连边 · 原地更新 (v="2")', src: '原地更新子目标 s4 状态并在 s1 与 s2 间共享结论 f8' },
+    g_rem: { title: '工作图剪枝 · 移除已完成计划 p3', src: '0.88× 删增比防止只增不减造成的状态膨胀' },
+    next_ct: { title: '组装完成上下文 c_t = F_t ⊕ G_t', src: '交付第 t+1 轮策略模型 π_θ — 体积较原始历史减小 40%' }
+  };
+
+  function bPh(i){ return (curLang === 'zh' && BEATS_ZH[i]) ? BEATS_ZH[i].ph : BEATS[i].ph; }
+  function bPhSub(i){ return (curLang === 'zh' && BEATS_ZH[i] && BEATS_ZH[i].phSub) ? BEATS_ZH[i].phSub : BEATS[i].phSub; }
+  function bTitle(i){ return (curLang === 'zh' && BEATS_ZH[i]) ? BEATS_ZH[i].t : BEATS[i].t; }
+  function bDesc(i){ return (curLang === 'zh' && BEATS_ZH[i]) ? BEATS_ZH[i].d : BEATS[i].d; }
+  function dTitle(k){ return (curLang === 'zh' && DETAILS_ZH[k]) ? DETAILS_ZH[k] : DETAILS[k].t; }
+
   var stepsEl = document.getElementById('steps'), ticksEl = document.getElementById('ticks');
-  var beatEls = [], tickEls = [], detailEls = [], lastPh = null;
+  var beatEls = [], tickEls = [], detailEls = [];
 
-  BEATS.forEach(function(b, i){
-    if (b.ph !== lastPh) {
-      var ph = document.createElement('div');
-      ph.className = 'phase';
-      ph.innerHTML = '<span>' + fmtMath(b.ph) + '</span>' + (b.phSub ? '<em>· ' + fmtMath(b.phSub) + '</em>' : '');
-      stepsEl.appendChild(ph);
-      lastPh = b.ph;
-    }
-    var bt = document.createElement('button');
-    bt.type = 'button'; bt.className = 'beat'; bt.setAttribute('data-state', 'todo');
-    bt.innerHTML = '<span class="ix">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><span class="t">' + fmtMath(b.t) + '</span><span class="d">' + fmtMath(b.d) + '</span>';
-    bt.addEventListener('click', function(){ go(i, 'beat'); });
-    stepsEl.appendChild(bt);
-    beatEls.push(bt);
+  function buildRail(){
+    stepsEl.innerHTML = ''; ticksEl.innerHTML = '';
+    beatEls = []; tickEls = []; detailEls = [];
+    var lastPh = null;
+    BEATS.forEach(function(b, i){
+      var phTxt = bPh(i), phSubTxt = bPhSub(i);
+      if (phTxt !== lastPh) {
+        var ph = document.createElement('div');
+        ph.className = 'phase';
+        ph.innerHTML = '<span>' + fmtMath(phTxt) + '</span>' + (phSubTxt ? '<em>· ' + fmtMath(phSubTxt) + '</em>' : '');
+        stepsEl.appendChild(ph);
+        lastPh = phTxt;
+      }
+      var bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'beat'; bt.setAttribute('data-state', 'todo');
+      bt.innerHTML = '<span class="ix">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><span class="t">' + fmtMath(bTitle(i)) + '</span><span class="d">' + fmtMath(bDesc(i)) + '</span>';
+      bt.addEventListener('click', function(){ go(i, 'beat'); });
+      stepsEl.appendChild(bt);
+      beatEls.push(bt);
 
-    if (b.detailGroup) {
-      var wrap = document.createElement('div'); wrap.className = 'details';
-      var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'dtoggle';
-      tg.innerHTML = '<span class="car">▸</span>Replay all 4 graph ops one-by-one';
-      tg.addEventListener('click', function(){ wrap.classList.toggle('open'); });
-      wrap.appendChild(tg);
-      DETAILS.forEach(function(d, k){
-        if (d.group !== b.detailGroup) return;
-        var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'beat sub'; sb.setAttribute('data-state', 'todo');
-        sb.innerHTML = '<span class="ix">↳</span><span class="t">' + fmtMath(d.t) + '</span>';
-        sb.addEventListener('click', function(ev){ ev.stopPropagation(); goDetail(k); });
-        wrap.appendChild(sb); detailEls[k] = sb;
-      });
-      stepsEl.appendChild(wrap);
-    }
+      if (b.detailGroup) {
+        var wrap = document.createElement('div'); wrap.className = 'details';
+        var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'dtoggle';
+        tg.innerHTML = '<span class="car">▸</span>' + (curLang === 'zh' ? '逐条回放全部 4 项工作图操作' : 'Replay all 4 graph ops one-by-one');
+        tg.addEventListener('click', function(){ wrap.classList.toggle('open'); });
+        wrap.appendChild(tg);
+        DETAILS.forEach(function(d, k){
+          if (d.group !== b.detailGroup) return;
+          var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'beat sub'; sb.setAttribute('data-state', 'todo');
+          sb.innerHTML = '<span class="ix">↳</span><span class="t">' + fmtMath(dTitle(k)) + '</span>';
+          sb.addEventListener('click', function(ev){ ev.stopPropagation(); goDetail(k); });
+          wrap.appendChild(sb); detailEls[k] = sb;
+        });
+        stepsEl.appendChild(wrap);
+      }
 
-    var tk = document.createElement('button');
-    tk.type = 'button'; tk.className = 'tick'; tk.title = (i + 1) + '. ' + b.t; tk.setAttribute('data-state', 'todo');
-    tk.addEventListener('click', function(){ go(i, 'beat'); });
-    ticksEl.appendChild(tk);
-    tickEls.push(tk);
-  });
+      var tk = document.createElement('button');
+      tk.type = 'button'; tk.className = 'tick'; tk.title = (i + 1) + '. ' + bTitle(i); tk.setAttribute('data-state', 'todo');
+      tk.addEventListener('click', function(){ go(i, 'beat'); });
+      ticksEl.appendChild(tk);
+      tickEls.push(tk);
+    });
+  }
+  buildRail();
 
   /* Catmull-Rom Spline Sampler for Silk-Smooth Curved Comet Paths */
   function smoothPath(rawPts, samplesPerSeg){
@@ -4030,11 +4103,12 @@ body.embed .follow { display: none; }
   var mPrevKey = null;
   function setMetrics(key, animate){
     if (!key || !TELEMETRY[key]) { metricsEl.classList.remove('on'); mPrevKey = null; return; }
-    var snap = TELEMETRY[key], prev = (animate && mPrevKey && TELEMETRY[mPrevKey]) ? TELEMETRY[mPrevKey] : null;
-    document.getElementById('m-title').innerHTML = fmtMath(snap.title);
+    var snap = TELEMETRY[key], zSnap = curLang === 'zh' ? TELEMETRY_ZH[key] : null;
+    var prev = (animate && mPrevKey && TELEMETRY[mPrevKey]) ? TELEMETRY[mPrevKey] : null;
+    document.getElementById('m-title').innerHTML = fmtMath(zSnap ? zSnap.title : snap.title);
     snap.rows.forEach(function(row, i){
       var bar = document.getElementById('mb' + i), val = document.getElementById('mv' + i), dl = document.getElementById('md' + i), gh = document.getElementById('mg' + i);
-      document.getElementById('ml' + i).textContent = row.lb;
+      document.getElementById('ml' + i).textContent = zSnap ? zSnap.lbs[i] : row.lb;
       var p = prev ? prev.rows[i] : null;
       if (p && p.v !== row.v && !reduce) {
         bar.style.width = (p.f * 100) + '%';
@@ -4091,9 +4165,12 @@ body.embed .follow { display: none; }
     }
     var b = BEATS[idx];
     var sln = document.getElementById('sl-n'), slx = document.getElementById('sl-x');
-    sln.textContent = b.ph; sln.setAttribute('data-tone', b.tone || 'pass');
-    document.getElementById('sl-t').innerHTML = fmtMath(b.t);
-    if (b.metrics && TELEMETRY[b.metrics]) { slx.textContent = TELEMETRY[b.metrics].badge; slx.hidden = false; }
+    sln.textContent = bPh(idx); sln.setAttribute('data-tone', b.tone || 'pass');
+    document.getElementById('sl-t').innerHTML = fmtMath(bTitle(idx));
+    if (b.metrics && TELEMETRY[b.metrics]) {
+      slx.textContent = (curLang === 'zh' && TELEMETRY_ZH[b.metrics]) ? TELEMETRY_ZH[b.metrics].badge : TELEMETRY[b.metrics].badge;
+      slx.hidden = false;
+    }
     else slx.hidden = true;
     document.getElementById('counter').textContent = (idx + 1 < 10 ? '0' : '') + (idx + 1) + ' / ' + BEATS.length;
     syncFollowGroup(b.group || 0);
@@ -4107,7 +4184,8 @@ body.embed .follow { display: none; }
   function runBeat(i, then, override){
     var b = override || BEATS[i]; cur = i; setStates();
     if (override) {
-      document.getElementById('sl-t').innerHTML = fmtMath(override.t);
+      var ovIdx = DETAILS.indexOf(override);
+      document.getElementById('sl-t').innerHTML = fmtMath(ovIdx >= 0 ? dTitle(ovIdx) : override.t);
       document.getElementById('sl-n').setAttribute('data-tone', override.tone || 'pass');
     }
     fig.classList.remove('all');
@@ -4155,7 +4233,7 @@ body.embed .follow { display: none; }
 
   function syncBtn(){
     var b = document.getElementById('play');
-    b.textContent = playing ? '❚❚  Pause' : '▶  Play';
+    b.textContent = curLang === 'zh' ? (playing ? '❚❚  暂停' : '▶  播放') : (playing ? '❚❚  Pause' : '▶  Play');
     b.setAttribute('aria-pressed', playing ? 'true' : 'false');
   }
   function go(i, mode){
@@ -4198,11 +4276,13 @@ body.embed .follow { display: none; }
     cur = -1;
     beatEls.forEach(function(b){ b.setAttribute('data-state', 'todo'); });
     tickEls.forEach(function(t){ t.setAttribute('data-state', 'todo'); });
-    document.getElementById('sl-n').textContent = 'Figure 2 · Overview';
+    document.getElementById('sl-n').textContent = curLang === 'zh' ? '图 2 · 架构总览' : 'Figure 2 · Overview';
     document.getElementById('sl-n').setAttribute('data-tone', 'pass');
-    document.getElementById('sl-t').textContent = 'Press Play for turn-by-turn animation, or click any block to inspect XML';
+    document.getElementById('sl-t').textContent = curLang === 'zh'
+      ? '点击「播放」观看单轮动态流转，或悬停 / 点击任意模块查看 XML 协议'
+      : 'Press Play for turn-by-turn animation, or click any block to inspect XML';
     document.getElementById('sl-x').hidden = true;
-    document.getElementById('counter').textContent = 'All / ' + BEATS.length;
+    document.getElementById('counter').textContent = (curLang === 'zh' ? '全览 / ' : 'All / ') + BEATS.length;
   }
 
   document.getElementById('play').addEventListener('click', function(){
@@ -4216,14 +4296,15 @@ body.embed .follow { display: none; }
   document.getElementById('showall').addEventListener('click', showAll);
 
   /* Quick-jump buttons */
+  var followBtns = [];
   (function(){
     var box = document.getElementById('follow');
     GROUPS.forEach(function(g, k){
       var bt = document.createElement('button');
-      bt.type = 'button'; bt.className = 'fbtn'; bt.textContent = g.name;
+      bt.type = 'button'; bt.className = 'fbtn'; bt.textContent = curLang === 'zh' ? GROUPS_ZH[k] : g.name;
       bt.setAttribute('aria-pressed', k === 0 ? 'true' : 'false');
       bt.addEventListener('click', function(){ go(g.beat, 'beat'); });
-      box.appendChild(bt);
+      box.appendChild(bt); followBtns.push(bt);
     });
   })();
 
@@ -4231,8 +4312,9 @@ body.embed .follow { display: none; }
   var popTimer = null, popKey = null;
   function esc(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function renderPop(ex){
-    var h = '<div class="ph"><span class="pt">' + esc(ex.title) + '</span><button type="button" class="px" aria-label="Close">×</button></div>';
-    h += '<div class="ps">' + esc(ex.src) + '</div>';
+    var zx = (curLang === 'zh' && EX_ZH[ex.key]) ? EX_ZH[ex.key] : null;
+    var h = '<div class="ph"><span class="pt">' + esc(zx ? zx.title : ex.title) + '</span><button type="button" class="px" aria-label="Close">×</button></div>';
+    h += '<div class="ps">' + esc(zx ? zx.src : ex.src) + '</div>';
     ex.blocks.forEach(function(bl){
       h += '<div class="pl">' + esc(bl.lang) + '</div><pre class="pc">';
       bl.code.split('\n').forEach(function(line){
@@ -4244,7 +4326,8 @@ body.embed .follow { display: none; }
       });
       h += '</pre>';
     });
-    if (ex.note) h += '<div class="pn">' + esc(ex.note) + '</div>';
+    var noteTxt = zx && zx.note ? zx.note : ex.note;
+    if (noteTxt) h += '<div class="pn">' + esc(noteTxt) + '</div>';
     pop.innerHTML = h;
     pop.querySelector('.px').addEventListener('click', hidePop);
   }
@@ -4290,22 +4373,64 @@ body.embed .follow { display: none; }
     else if (e.key === ' ') { e.preventDefault(); document.getElementById('play').click(); }
   });
 
-  /* Embed & Host Synchronization */
+  /* Embed, Language & Host Synchronization */
   if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
   function applyTheme(t){ if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); }
+  function applyLang(next){
+    var zh = next === 'zh';
+    curLang = zh ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', curLang);
+    document.documentElement.setAttribute('lang', zh ? 'zh-CN' : 'en');
+    localStorage.setItem('lang', curLang);
+    document.title = zh ? 'Self-Context 架构演示 — 交互式图 2' : 'Self-Context Architecture — Interactive Figure 2';
+    document.getElementById('topH1').textContent = zh ? 'Self-Context 架构演示' : 'Self-Context Architecture';
+    document.getElementById('topSub').textContent = zh ? '图 2 · 交互式矢量流水线拆解' : 'Figure 2 · Interactive Vector Walkthrough';
+    document.getElementById('cfgCtx').textContent = zh ? '上下文' : 'Context';
+    document.getElementById('cfgHist').textContent = zh ? '历史' : 'History';
+    document.getElementById('cfgGraph').textContent = zh ? '工作图' : 'Graph';
+    document.getElementById('langBtn').textContent = zh ? 'EN' : '中文';
+    document.getElementById('backLink').innerHTML = zh ? '&larr; 返回项目主页' : '&larr; Project Page';
+    document.getElementById('backLink').href = zh ? 'index.html?lang=zh' : 'index.html';
+    document.getElementById('spdLbl').textContent = zh ? '倍速' : 'Speed';
+    document.getElementById('jmpLbl').textContent = zh ? '跳转' : 'Jump';
+    document.getElementById('showall').textContent = zh ? '显示全景' : 'Show all';
+    document.getElementById('reset').textContent = zh ? '重播' : 'Replay';
+    document.getElementById('railK').textContent = zh ? '单轮处理流转' : 'Turn-by-Turn Flow';
+    document.getElementById('railV').textContent = zh ? '点击任意步骤或悬停画布节点查看详情' : 'Click any beat or hover nodes on the sheet';
+    document.getElementById('m-mk').textContent = zh ? '实时开销' : 'Live Footprint';
+    document.getElementById('rfLeft').innerHTML = zh ? '<kbd>Space</kbd> 播放 &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> 步进' : '<kbd>Space</kbd> play &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> step';
+    document.getElementById('rfRight').textContent = zh ? '点击模块查看 XML' : 'Click blocks for XML';
+    followBtns.forEach(function(bt, k){ bt.textContent = zh ? GROUPS_ZH[k] : GROUPS[k].name; });
+    hidePop();
+    buildRail();
+    syncBtn();
+    if (cur >= 0 && !fig.classList.contains('all')) {
+      setStates();
+      if (BEATS[cur].metrics) setMetrics(BEATS[cur].metrics, false);
+    } else {
+      showAll();
+    }
+  }
+  document.getElementById('langBtn').addEventListener('click', function(){
+    applyLang(curLang === 'zh' ? 'en' : 'zh');
+  });
   window.addEventListener('message', function(e){
     if (!e.data) return;
     if (e.data.theme) applyTheme(e.data.theme);
+    if (e.data.lang && e.data.lang !== curLang) applyLang(e.data.lang);
     if (e.data.pause && playing) { playing = false; clearAll(); syncBtn(); }
     if (e.data.autoStart && !playing && !reduce && fig.classList.contains('all')) { go(0, 'all'); }
     if (typeof e.data.jumpGroup === 'number' && GROUPS[e.data.jumpGroup]) {
       go(GROUPS[e.data.jumpGroup].beat, 'beat');
     }
   });
-  window.addEventListener('storage', function(e){ if (e.key === 'theme') applyTheme(e.newValue); });
+  window.addEventListener('storage', function(e){
+    if (e.key === 'theme') applyTheme(e.newValue);
+    if (e.key === 'lang' && e.newValue && e.newValue !== curLang) applyLang(e.newValue);
+  });
 
   /* Start cleanly and report compact sizing */
-  showAll();
+  applyLang(curLang);
   (function(){
     var compact = window.matchMedia('(max-width: 880px)');
     function notify(){
