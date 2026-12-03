@@ -4,7 +4,7 @@
 
 Interactive bilingual (English / 简体中文) project website for **Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents** ([arXiv:2612.01681](https://arxiv.org/abs/2612.01681)).
 
-[![Self-Context 15s Benchmark Performance Overview](static/media/showcase_en.gif)](https://self-context.github.io/static/media/showcase_en.mp4)
+[![Self-Context Keynote Overview: Dilemma, Mechanism & Results](static/media/showcase_en.gif)](https://self-context.github.io/static/media/showcase_en.mp4)
 
 - **Live Website (English)**: [https://self-context.github.io/](https://self-context.github.io/)
 - **Live Website (简体中文)**: [https://self-context.github.io/?lang=zh](https://self-context.github.io/?lang=zh)
